@@ -150,7 +150,7 @@ kbd { font: inherit; font-weight: 800; }
 #t-fire.wait { opacity: .45; }
 
 #end, #lost { position: fixed; background: var(--cream); color: var(--asphalt); overflow: auto; }
-#end { inset: 0 auto 0 0; width: min(620px, 100%); padding: calc(var(--t) + 12px) 26px calc(var(--b) + 12px) calc(var(--l) + 12px); display: flex; flex-direction: column; gap: 10px; }
+#end { inset: 0 auto 0 0; width: min(620px, 100%); padding: calc(var(--t) + 12px) 26px 0 calc(var(--l) + 12px); display: flex; flex-direction: column; gap: 10px; }
 #end h2, #lost h2, dialog h2 { font: 400 clamp(1.7rem, 5vw, 2.7rem)/1.02 var(--title); overflow-wrap: anywhere; text-wrap: balance; }
 #end :focus-visible, #lost :focus-visible, dialog :focus-visible { outline-color: var(--asphalt); box-shadow: 0 0 0 7px var(--taxi); }
 #own { font-size: 1.08rem; }
@@ -165,6 +165,7 @@ kbd { font: inherit; font-weight: 800; }
 #scroll td:first-child { padding-left: 6px; font-weight: 800; overflow-wrap: break-word; }
 .bot { white-space: nowrap; margin-left: 6px; padding: 1px 5px; border: 2px solid; border-radius: 3px; font-size: .72rem; }
 #again { margin-top: auto; }
+#end .row { position: sticky; bottom: 0; padding: 8px 0 calc(var(--b) + 4px); background: var(--cream); }
 #lost { inset: 0; margin: auto; width: min(440px, calc(100% - 32px)); height: max-content; padding: 26px; display: grid; gap: 14px; }
 
 dialog { margin: auto; width: min(640px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 24px; border: 0; background: var(--cream); color: var(--asphalt); }
@@ -185,7 +186,7 @@ dialog form { margin-top: 12px; }
   #menu h1 { order: -1; margin: auto 0 0; }
   #join { width: auto; margin: 0; padding: 18px var(--r) calc(var(--b) + 26px) var(--l); }
   #lobby { left: 0; bottom: 0; width: 100%; padding-bottom: calc(var(--b) + 16px); }
-  #end { inset: 24% 0 0; width: 100%; padding: 18px var(--r) var(--b) var(--l); }
+  #end { inset: 24% 0 0; width: 100%; padding: 18px var(--r) 0 var(--l); }
   #scroll table { font-size: .84rem; } #scroll td, #scroll th { padding-right: 5px; }
   #scroll :is(td, th):nth-child(5) { display: none; }
   #top { gap: 5px; } #top p { padding: 4px 7px; } #top #clock { left: 54%; padding: 5px 9px 7px; } #top span { font-size: .8rem; } #top b { font-size: 1.3rem; }
@@ -197,8 +198,7 @@ dialog form { margin-top: 12px; }
   #hunters::after { content: var(--alive, 'vivos'); font-size: .8rem; } #kills::after { content: var(--yours, 'seus'); font-size: .8rem; }
 }
 @media (max-width: 640px), (max-height: 520px) {
-  #end { padding-bottom: 0; gap: 7px; }
-  #end .row { position: sticky; bottom: 0; padding: 8px 0 var(--b); background: var(--cream); }
+  #end { gap: 7px; }
 }
 @media (max-height: 520px) {
   #help { font-size: .76rem; padding: 6px 12px; } #help dl { gap: 1px 10px; margin: 4px 0; }
@@ -218,7 +218,7 @@ dialog form { margin-top: 12px; }
   #hunger.bad #cob, .feather { animation: none; }
   .feather { display: none; }
 }
-@media (max-height: 600px) and (orientation: portrait) {
+@media (max-height: 700px) and (orientation: portrait) {
   .touch #hint { bottom: auto; top: calc(var(--t) + 150px); font-size: 1rem; }
 }
 @media (max-width: 340px) {

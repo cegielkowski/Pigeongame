@@ -211,17 +211,11 @@ export function attach(server, { brains = realBrains, pingMs = PING_MS, holdMs =
     send(ws, { t: 'seat', token, ...(CLOUD && { ttl: SWAP_SEC }) });
   }
 
-  // a held seat still counts for its address, or dropped sockets would pile up free seats
-  function release(ws) {
-    if (!ws.gone) return;
-    const n = perIp.get(ws.ip) - 1;
-    if (n) perIp.set(ws.ip, n);
-    else perIp.delete(ws.ip);
-  }
+  // held seats count here, not at the upgrade: `resume` must always get through
+  const crowded = ({ ip }) => perIp.get(ip) + [...seats.values()].filter((s) => s.gone && s.ip === ip).length > MAX_PER_IP;
 
   function giveUp(ws) {
     clearTimeout(ws.hold);
-    release(ws);
     if (seats.get(ws.token) === ws) seats.delete(ws.token);
     leaveRoom(ws);
   }
@@ -231,7 +225,6 @@ export function attach(server, { brains = realBrains, pingMs = PING_MS, holdMs =
     const room = old?.room;
     if (!room || rooms.get(room.code) !== room || ws.room) return send(ws, { t: 'err', msg: 'Sala não encontrada.', retry: CLOUD });
     clearTimeout(old.hold);
-    release(old);
     old.room = null;
     Object.assign(ws, { room, name: old.name, lastIn: old.lastIn, actedAt: old.actedAt });
     giveSeat(ws, token);
@@ -275,7 +268,7 @@ export function attach(server, { brains = realBrains, pingMs = PING_MS, holdMs =
       return;
     }
     if (room && !room.joinable) return refuseJoin(ws, 'Sala cheia ou com partida em andamento.');
-    if (!room && !canOpen(ws)) {
+    if (crowded(ws) || (!room && !canOpen(ws))) {
       if (t === 'next') leaveRoom(ws);
       return refuseJoin(ws, 'Limite de salas atingido. Tente daqui a pouco.');
     }
@@ -378,6 +371,9 @@ export function attach(server, { brains = realBrains, pingMs = PING_MS, holdMs =
       ping(ws);
       ws.on('message', (data, isBinary) => onMessage(ws, data, isBinary));
       ws.on('close', (code) => {
+        const n = perIp.get(ip) - 1;
+        if (n) perIp.set(ip, n);
+        else perIp.delete(ip);
         onClose(ws, code);
       });
     });

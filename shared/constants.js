@@ -50,7 +50,7 @@ export const STARVE_SEC = 40;
 export const MOBS = 60;
 // these mobs stop eating, one by one, inside FAST_SEC
 export const DOOMED = 48;
-export const FAST_SEC = [0, 40];
+export const FAST_SEC = [20, 55];
 
 export const PHASES = [
   { from: 0, zones: 4, hunger: 30 },

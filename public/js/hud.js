@@ -168,11 +168,12 @@ export const hud = {
     setTimeout(() => f.remove(), 2500);
   },
 
-  bet({ name, placed, mine, canBet, open }) {
+  bet({ name, placed, mine, canBet, open, botsOnly }) {
+    show($('#bet'), !botsOnly);
     text($('#w-name'), name ?? t('Quem vence?'));
     $('#bet').disabled = placed || !canBet || !open;
     text($('#bet'), t(placed ? 'Aposta feita' : 'Apostar neste'));
-    text($('#bet-text'), t(!placed ? (open ? 'Escolha um pombo e aposte.' : 'Apostas encerradas.') : mine ? 'Você apostou neste.' : 'Sua aposta está em outro pombo.'));
+    text($('#bet-text'), t(botsOnly ? 'Só restam bots. A rodada vai acabar.' : !placed ? (open ? 'Escolha um pombo e aposte.' : 'Apostas encerradas.') : mine ? 'Você apostou neste.' : 'Sua aposta está em outro pombo.'));
   },
 
   lobby({ names, max, priv, left, link }) {
@@ -199,6 +200,8 @@ export const hud = {
     if (hunter) bits.push(t('Quem te pegou foi {name}, a {d}.', { name: hunter.name, d: meters(killer.dist) }));
     if (me?.starved) bits.push(t('Você morreu de fome.'));
     if (!winner) bits.push(t('Ninguém eliminou um caçador e ficou vivo.'));
+    const alive = end.players.filter((p) => p.alive);
+    if (alive.length > 1 && alive.every((p) => p.bot)) bits.push(t('Só sobraram bots, e a rodada acabou mais cedo.'));
     if (end.betWon != null) bits.push(t(end.betWon ? 'Você acertou a aposta.' : 'Sua aposta não venceu.'));
     else if (bet !== null) bits.push(t('Sua aposta chegou tarde e não valeu.'));
     text($('#own'), bits.join(' '));

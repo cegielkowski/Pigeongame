@@ -235,7 +235,7 @@ const on = {
     acc = 0;
     used = {};
     Object.assign(state, {
-      at: m.at, me: m.you, hunters: m.hunters, you: { ...FRESH }, watching: null, bet: null, names: new Map(), end: null, killer: null, elapsed: 0, diedAt: null,
+      at: m.at, botsOnly: false, timeLeft: 0, me: m.you, hunters: m.hunters, you: { ...FRESH }, watching: null, bet: null, names: new Map(), end: null, killer: null, elapsed: 0, diedAt: null,
       crumbs: new Map(m.crumbs.map(([id, x, z]) => [id, { x, z }])), pigeons: [],
     });
     flock.setLooks(m.looks);
@@ -357,6 +357,8 @@ function onFrame(f) {
   if (state.screen === 'menu' || state.screen === 'lobby') return;
   if (!state.end) {
     state.elapsed = ((lastTick - firstTick) & 0xffff) * DT;
+    // the server cuts the clock when no human is left
+    if (f.timeLeft < state.timeLeft - 2) state.botsOnly = true;
     state.timeLeft = f.timeLeft;
     state.phase = f.phase;
     state.hunters = f.alive;
@@ -396,7 +398,7 @@ function cycle(dir) {
 const drawBet = () => {
   betsShown = betsOpen();
   flock.setSelf(state.watching);
-  hud.bet({ name: state.names?.get(state.watching), placed: state.bet !== null, mine: state.bet === state.watching, canBet: state.watching !== null, open: betsShown });
+  hud.bet({ name: state.names?.get(state.watching), placed: state.bet !== null, mine: state.bet === state.watching, canBet: state.watching !== null, open: betsShown, botsOnly: state.botsOnly });
 };
 
 function project(x, y, z) {
@@ -505,10 +507,10 @@ function hint() {
     return touch ? 'Guardar: esconder a arma' : 'Espaço: guardar';
   }
   if (store.data.rounds >= 2) return '';
-  if (ownFlags & F.GUN) return used.fire ? '' : touch ? 'Segure Atirar e arraste para mirar. Solte para atirar.' : 'Clique: atirar';
+  if (ownFlags & F.GUN) return used.fire ? '' : touch ? 'Segure Atirar e arraste para mirar. Solte para atirar.' : 'Clique ou Enter: atirar';
   if (!used.peck) return touch ? 'Bicar: comer migalhas' : 'E: bicar migalhas';
-  if (state.elapsed < LOCK_SEC || used.draw) return '';
-  return touch ? 'Sacar: mostrar a arma' : 'Espaço: sacar a arma';
+  if (state.elapsed < LOCK_SEC || state.elapsed > LOCK_SEC + 6 || used.draw) return '';
+  return touch ? 'Sacar: só quando achar um caçador' : 'Espaço: sacar, só quando achar um caçador';
 }
 
 function stepOwn() {

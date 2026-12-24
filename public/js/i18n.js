@@ -20,8 +20,8 @@ export const EN = {
   'Este é você. Só você sabe.': 'This is you. Only you know.',
   'Guarde a arma e bique migalhas': 'Hide the gun and peck crumbs', 'Espaço: guardar. E: bicar migalhas': 'Space: hide it. E: peck crumbs',
   'Guardar: esconder a arma': 'Hide: put the gun away', 'Espaço: guardar': 'Space: hide the gun',
-  'Segure Atirar e arraste para mirar. Solte para atirar.': 'Hold Shoot and drag to aim. Release to fire.', 'Clique: atirar': 'Click: shoot',
-  'Bicar: comer migalhas': 'Peck: eat crumbs', 'E: bicar migalhas': 'E: peck crumbs', 'Sacar: mostrar a arma': 'Draw: take the gun out', 'Espaço: sacar a arma': 'Space: draw the gun',
+  'Segure Atirar e arraste para mirar. Solte para atirar.': 'Hold Shoot and drag to aim. Release to fire.', 'Clique ou Enter: atirar': 'Click or Enter: shoot',
+  'Bicar: comer migalhas': 'Peck: eat crumbs', 'E: bicar migalhas': 'E: peck crumbs', 'Sacar: só quando achar um caçador': 'Draw: only once you spot a hunter', 'Espaço: sacar, só quando achar um caçador': 'Space: draw, only once you spot a hunter',
   'Reconectando…': 'Reconnecting…',
   // hud
   'caçador vivo': 'hunter alive', 'caçadores vivos': 'hunters alive', 'eliminado por você': 'killed by you', 'eliminados por você': 'killed by you', 'vivos': 'alive', 'seus': 'yours',
@@ -37,6 +37,7 @@ export const EN = {
   'Morreu de fome': 'Starved', '{name} te matou': '{name} killed you', 'O tiro veio {where}.': 'Shot {where}.', 'Resta 1 caçador.': '1 hunter left.', 'Restam {n} caçadores.': '{n} hunters left.',
   'Assistindo à rodada': 'Watching the round', 'Pombo anterior': 'Previous pigeon', 'Próximo pombo': 'Next pigeon', 'Quem vence?': 'Who wins?',
   'Escolha um pombo e aposte.': 'Pick a pigeon and bet.', 'Apostar neste': 'Bet on this one', 'Nova partida': 'New match', 'Aposta feita': 'Bet placed',
+  'Só restam bots. A rodada vai acabar.': 'Only bots left. The round is ending.', 'Só sobraram bots, e a rodada acabou mais cedo.': 'Only bots were left, so the round ended early.',
   'Apostas encerradas.': 'Bets are closed.', 'Você apostou neste.': 'You bet on this one.', 'Sua aposta está em outro pombo.': 'Your bet is on another pigeon.',
   // lobby
   'Sala de espera': 'Waiting room', 'Vagas vazias viram bots, revelados no final.': 'Bots fill the empty seats. You find out who at the end.',
