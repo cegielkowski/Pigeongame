@@ -612,7 +612,7 @@ test('a player lost in the lobby starts the round moved by a mob brain', () => {
 });
 
 test('a shot delayed by turning still hits what the shooter saw', () => {
-  for (const [yaw, speed] of [[0, 4], [1.2, 4]]) {
+  for (const yaw of [0, 2]) {
     const g = arena();
     const target = g.mobs[0];
     put(g.me, 0, 0);
@@ -622,9 +622,9 @@ test('a shot delayed by turning still hits what the shooter saw', () => {
     put(target, 0, 8);
     g.me.body.yaw = yaw;
     g.do({ t: 'fire', aim: 0 });
-    for (let i = 0; i < 6 && !g.json('Ana', 'shot').length; i++) {
+    for (let i = 0; i < 8 && !g.json('Ana', 'shot').length; i++) {
       g.run(1);
-      target.body.x += speed / 20;
+      target.body.x += 0.5;
     }
     assert.equal(g.json('Ana', 'shot')[0].hit, target.id, `yaw ${yaw}`);
   }
