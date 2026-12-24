@@ -1,0 +1,21 @@
+{
+  "name": "pombo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "build": "node scripts/build.js",
+    "test": "node --test",
+    "sim": "node test/sim.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@rive-app/canvas-lite": "2.43.1",
+    "three": "^0.188.0",
+    "ws": "^8.23.4"
+  }
+}

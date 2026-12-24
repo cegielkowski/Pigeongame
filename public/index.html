@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pombo</title>
+<meta name="description" content="Oito caçadores disfarçados numa praça cheia de pombos. Descubra quem é gente.">
+<meta name="theme-color" content="#2B2F33">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pombo">
+<meta property="og:title" content="Pombo / Pigeon">
+<meta property="og:description" content="Oito caçadores disfarçados numa praça cheia de pombos. / Eight hunters disguised in a plaza full of pigeons.">
+<meta property="og:image" content="__ORIGIN__/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Bowlby+One&family=Fredoka:wght@600&display=swap">
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js"}}</script>
+<script type="module" src="/js/main.js"></script>
+</head>
+<body>
+<canvas id="view" aria-label="Praça com pombos"></canvas>
+<div id="vignette" aria-hidden="true"></div>
+
+<div id="hud" hidden>
+  <div id="top">
+    <p id="hunters"><b></b> <span></span></p>
+    <p id="clock" role="timer" aria-label="Tempo restante"></p>
+    <p id="kills"><b></b> <span></span></p>
+  </div>
+  <ul id="feed" aria-live="polite"></ul>
+  <i id="mark" hidden></i>
+  <div id="cross" hidden aria-hidden="true"></div>
+  <p id="hint" role="status" hidden></p>
+  <p id="look" hidden>Clique na praça para olhar com o mouse</p>
+  <div id="hunger" role="img">
+    <svg id="cob" viewBox="0 0 64 132" aria-hidden="true"></svg>
+    <p></p>
+  </div>
+  <div id="gun">
+    <div id="ring"><svg viewBox="0 0 48 34" aria-hidden="true"><path d="M3 5h38l3 3v8H24l-3 5h-6l-3 10H3l4-15H3zM20 16h-4l-1 3h4z" fill-rule="evenodd"/></svg></div>
+    <p></p>
+  </div>
+  <p id="bread" hidden></p>
+  <aside id="help" aria-label="Comandos" hidden>
+    <strong>Comandos</strong>
+    <dl>
+      <dt><kbd>WASD</kbd></dt><dd>andar</dd>
+      <dt>Mouse</dt><dd>olhar</dd>
+      <dt><kbd>Shift</kbd></dt><dd>correr</dd>
+      <dt><kbd>E</kbd></dt><dd>bicar e comer</dd>
+      <dt><kbd>Q</kbd></dt><dd>fazer pruuu</dd>
+      <dt><kbd>Espaço</kbd></dt><dd>sacar e guardar a arma</dd>
+      <dt>Clique</dt><dd>atirar</dd>
+      <dt><kbd>Tab</kbd></dt><dd>achar você</dd>
+      <dt><kbd>M</kbd></dt><dd>som</dd>
+    </dl>
+    <p><kbd>Esc</kbd> ou <kbd>H</kbd> para minimizar</p>
+  </aside>
+  <p id="help-tip" hidden><kbd>H</kbd> comandos</p>
+  <div id="pad">
+    <div id="stick" aria-hidden="true"><i id="knob"></i><b>Correndo</b></div>
+    <div id="buttons">
+      <button type="button" id="t-coo">Pruuu</button>
+      <button type="button" id="t-peck">Bicar</button>
+      <button type="button" id="t-gun">Sacar</button>
+      <button type="button" id="t-fire" hidden>Atirar</button>
+    </div>
+  </div>
+</div>
+
+<p id="stamp" role="status" hidden><strong></strong><span></span></p>
+<p id="card" role="alert" hidden><strong></strong><span></span></p>
+
+<section id="watch" aria-label="Assistindo à rodada" hidden>
+  <div>
+    <button type="button" id="w-prev" aria-label="Pombo anterior">‹</button>
+    <p><strong>Quem vence?</strong> <span id="bet-text">Escolha um pombo e aposte.</span></p>
+    <button type="button" id="w-next" aria-label="Próximo pombo">›</button>
+  </div>
+  <div>
+    <button type="button" id="bet">Apostar neste</button>
+    <button type="button" id="w-new" class="go">Nova partida</button>
+  </div>
+</section>
+
+<main id="menu">
+  <h1>POMBO</h1>
+  <form id="join" autocomplete="off">
+    <p id="pitch">Oito caçadores fingem ser pombos nesta praça. Você é um deles.</p>
+    <div class="field">
+      <label for="name">Seu nome</label>
+      <div><input id="name" maxlength="16" required spellcheck="false"><button type="button" id="dice">Trocar</button></div>
+    </div>
+    <button type="submit" class="go" id="play">JOGAR</button>
+    <button type="button" id="friends">Jogar com amigos</button>
+    <p id="error" role="alert" hidden></p>
+    <p id="keys"><span class="desk"><kbd>WASD</kbd> anda, <kbd>Shift</kbd> corre, <kbd>E</kbd> bica, <kbd>Q</kbd> faz pruuu, <kbd>Espaço</kbd> saca e guarda a arma, <kbd>clique</kbd> atira</span><span class="mob">Dedo esquerdo anda; arraste longe para correr. Direito olha. Segure Atirar para mirar, solte para atirar.</span></p>
+    <p id="record"></p>
+    <div class="foot"><button type="button" id="open-album">Álbum e chapéus</button><button type="button" id="lang"></button></div>
+  </form>
+</main>
+
+<section id="lobby" aria-label="Sala de espera" hidden>
+  <p id="count" role="status"></p>
+  <ul id="names"></ul>
+  <p id="bots">Vagas vazias viram bots, revelados no final.</p>
+  <div id="invite" hidden>
+    <label for="link">Mande este link para os amigos</label>
+    <div><input id="link" readonly><button type="button" id="copy">Copiar</button></div>
+    <button type="button" id="start" class="go">Começar agora</button>
+  </div>
+  <button type="button" class="leave">Sair</button>
+</section>
+
+<section id="end" aria-label="Resultado" hidden>
+  <h2></h2>
+  <p id="own"></p>
+  <p id="near" hidden></p>
+  <ul id="news"></ul>
+  <div id="scroll" tabindex="0" role="region" aria-label="Placar"><table>
+    <thead><tr><th scope="col">Caçador</th><th scope="col">Título</th><th scope="col">Gente</th><th scope="col">Pombos</th><th scope="col">Viveu</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p id="again" role="timer"></p>
+  <div class="row"><button type="button" class="go" id="e-new">Nova partida</button><button type="button" class="leave">Sair</button></div>
+</section>
+
+<section id="lost" role="alertdialog" aria-labelledby="lost-t" hidden>
+  <h2 id="lost-t">Conexão caiu</h2>
+  <p>Se a rodada estava rolando, seu pombo virou um pombo comum. Entre em outra.</p>
+  <div class="row"><button type="button" class="go" id="retry">Reconectar</button><button type="button" class="leave">Voltar ao início</button></div>
+</section>
+
+<dialog id="album" aria-labelledby="album-t">
+  <h2 id="album-t">Álbum</h2>
+  <ul id="titles"></ul>
+  <h3>Chapéus</h3>
+  <p>Só aparecem na revelação, no fim da rodada.</p>
+  <ul id="hats"></ul>
+  <form method="dialog"><button class="go">Fechar</button></form>
+</dialog>
+
+<div id="sound">
+  <label for="volume" class="sr">Volume</label>
+  <input id="volume" type="range" min="0" max="1" step="0.05">
+  <button type="button" id="mute" aria-pressed="false">Som</button>
+</div>
+<noscript>Pombo precisa de JavaScript para rodar.</noscript>
+</body>
+</html>
