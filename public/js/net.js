@@ -3,8 +3,9 @@ import { decodeFrame } from '/shared/protocol.js';
 import { newBody, stepBody, wrap } from '/shared/step.js';
 
 const HOLD_MS = 8000;
-const RETRY_MS = 300;
-const LOOKUPS = 4;
+const RETRY_MS = 150;
+const LOOKUPS = 16;
+const PROBES = 4;
 
 /**
  * One logical connection over many sockets: a lost or expiring socket is swapped for a new one that takes the same seat.
@@ -45,7 +46,7 @@ export function connect({ onOpen, onFrame, onMessage, onStall, onClose }) {
     next.onopen = () => {
       if (!live) drop();
       else if (resume) next.send(JSON.stringify({ t: 'resume', token }));
-      else onOpen();
+      else onOpen({ probe: lookups < PROBES });
     };
     next.onmessage = ({ data }) => {
       if (!live) return;

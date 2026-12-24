@@ -138,7 +138,7 @@ function enter(join) {
   $('name').value = store.data.name;
   $('play').disabled = $('friends').disabled = true;
   net = connect({
-    onOpen: () => net.send({ t: 'join', name: store.data.name, ...join }),
+    onOpen: (o) => net.send({ t: 'join', name: store.data.name, ...join, ...o }),
     onFrame, onMessage: (m) => on[m.t]?.(m),
     onStall(yes) { stalled = yes; },
     onClose() {

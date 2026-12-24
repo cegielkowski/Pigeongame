@@ -41,7 +41,7 @@ index.html has an import map: `three` -> `/vendor/three/three.module.js`. `serve
 Binary frame every tick, always complete, sorted by id, same bytes to every client: shared/protocol.js.
 
 Client -> server (JSON):
-`{t:'join',name,room?:string,create?:bool}` (create = new private room) · `{t:'in',d,g,aim,peck}` on change (d -1..31, g 0..2,
+`{t:'join',name,room?:string,create?:bool,probe?:bool}` (create = new private room; probe = on Vercel, answer `retry` instead of opening a public room) · `{t:'in',d,g,aim,peck}` on change (d -1..31, g 0..2,
 aim yaw, peck held) · `{t:'coo'}` · `{t:'gun',on}` · `{t:'fire',aim}` · `{t:'start'}` · `{t:'bet',id}` · `{t:'next'}` (leave for a new public room) ·
 `{t:'resume',token}` (new socket takes over the seat, even while the old one is open) · `{t:'bye'}` (leave now)
 

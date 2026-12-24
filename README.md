@@ -4,7 +4,7 @@ An online game about pretending to be a pigeon.
 
 Eight hunters share a plaza with sixty ordinary pigeons. Everyone looks the same. You have three minutes to work out which pigeons are people, shoot them, and avoid being worked out yourself.
 
-**Play:** https://pigeongame.vercel.app
+**Play:** https://pigeongame-two.vercel.app
 
 ![The plaza](public/img/og.jpg)
 

@@ -30,10 +30,10 @@ const MAX_PER_IP = Number(process.env.MAX_CONN_PER_IP ?? 20);
 const MAX_ROOMS_PER_IP = Number(process.env.MAX_ROOMS_PER_IP ?? 5);
 // Vercel: sockets die at maxDuration (300 s), and other instances hold other rooms
 const CLOUD = !!process.env.VERCEL;
+const MAX_BAD_CODES = CLOUD ? 80 : 10;
 const SWAP_SEC = 240;
 const HOLD_MS = 8000;
 const CLEAN_CLOSE = [1000, 1005, 1008, 1009];
-const MAX_BAD_CODES = 10;
 const BAD_CODE_MS = 60_000;
 const MSG_RATE = 30;
 const MSG_BURST = 60;
@@ -54,7 +54,8 @@ const isInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 const isAim = (v) => Number.isFinite(v) && Math.abs(v) < 1e4;
 const isOptional = (v, type) => v === undefined || typeof v === type;
 const VALID = {
-  join: (m) => typeof m.name === 'string' && isOptional(m.room, 'string') && isOptional(m.create, 'boolean'),
+  join: (m) => typeof m.name === 'string' && isOptional(m.room, 'string') && isOptional(m.create, 'boolean')
+    && isOptional(m.probe, 'boolean'),
   in: (m) => isInt(m.d, -1, DIRS - 1) && isInt(m.g, 0, 2) && isAim(m.aim) && typeof m.peck === 'boolean',
   coo: () => true,
   gun: (m) => typeof m.on === 'boolean',
@@ -239,12 +240,14 @@ export function attach(server, { brains = realBrains, pingMs = PING_MS, holdMs =
     return null;
   }
 
-  function enter(ws, { t, room: code, create }) {
+  function enter(ws, { t, room: code, create, probe }) {
     let room = null;
     if (code && !create) {
       room = findByCode(ws, code);
       if (!room) return;
     } else if (!create) room = [...rooms.values()].find((r) => !r.priv && r.joinable);
+    // someone may be waiting in another instance's lobby
+    if (CLOUD && probe && !room && !create && !code) return refuseJoin(ws, 'Sala não encontrada.', true);
     if (room && room === ws.room) {
       if (room.phase === PHASE.LOBBY) guard(room, () => room.join(ws, ws.name));
       return;
