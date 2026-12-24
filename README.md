@@ -47,7 +47,7 @@ Phones on the same network can join at `http://<your-ip>:3333`. The screen stays
 One Node process runs every match and serves the page. The browser draws the plaza and sends what the player wants to do. The server decides what happens.
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph Browser
     input[input.js] --> main[main.js]
     main --> net["net.js<br>prediction, reconnect"]
