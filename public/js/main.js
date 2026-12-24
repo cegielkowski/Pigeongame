@@ -1,5 +1,5 @@
 import {
-  BET_CLOSE_SEC, DT, HALF, LOCKED_OUT_SEC, LOCK_SEC, OBSTACLES, PECK_SEC, RESULTS_SEC, WALK,
+  BET_CLOSE_SEC, DT, HALF, LOCKED_OUT_SEC, LOCK_SEC, OBSTACLES, PECK_SEC, RESULTS_SEC, ROUND_SEC, WALK,
 } from '/shared/constants.js';
 import { F, PHASE } from '/shared/protocol.js';
 import { canSee, hitScan, newBody, quantDir, stepBody, wrap, yawTo } from '/shared/step.js';
@@ -235,7 +235,7 @@ const on = {
     acc = 0;
     used = {};
     Object.assign(state, {
-      at: m.at, botsOnly: false, timeLeft: 0, me: m.you, hunters: m.hunters, you: { ...FRESH }, watching: null, bet: null, names: new Map(), end: null, killer: null, elapsed: 0, diedAt: null,
+      at: m.at, me: m.you, hunters: m.hunters, you: { ...FRESH }, watching: null, bet: null, names: new Map(), end: null, killer: null, elapsed: 0, diedAt: null,
       crumbs: new Map(m.crumbs.map(([id, x, z]) => [id, { x, z }])), pigeons: [],
     });
     flock.setLooks(m.looks);
@@ -358,7 +358,7 @@ function onFrame(f) {
   if (!state.end) {
     state.elapsed = ((lastTick - firstTick) & 0xffff) * DT;
     // the server cuts the clock when no human is left
-    if (f.timeLeft < state.timeLeft - 2) state.botsOnly = true;
+    state.botsOnly = f.phase === PHASE.PLAY && state.elapsed + f.timeLeft < ROUND_SEC - 2;
     state.timeLeft = f.timeLeft;
     state.phase = f.phase;
     state.hunters = f.alive;

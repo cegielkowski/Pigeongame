@@ -200,6 +200,7 @@ export const hud = {
     if (hunter) bits.push(t('Quem te pegou foi {name}, a {d}.', { name: hunter.name, d: meters(killer.dist) }));
     if (me?.starved) bits.push(t('Você morreu de fome.'));
     if (!winner) bits.push(t('Ninguém eliminou um caçador e ficou vivo.'));
+    if (end.reason === 'time' && me?.alive && winner?.kills > me.kills) bits.push(t('O tempo acabou, e venceu quem eliminou mais caçadores.'));
     const alive = end.players.filter((p) => p.alive);
     if (alive.length > 1 && alive.every((p) => p.bot)) bits.push(t('Só sobraram bots, e a rodada acabou mais cedo.'));
     if (end.betWon != null) bits.push(t(end.betWon ? 'Você acertou a aposta.' : 'Sua aposta não venceu.'));

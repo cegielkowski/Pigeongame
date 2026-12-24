@@ -37,6 +37,7 @@ export const EN = {
   'Morreu de fome': 'Starved', '{name} te matou': '{name} killed you', 'O tiro veio {where}.': 'Shot {where}.', 'Resta 1 caçador.': '1 hunter left.', 'Restam {n} caçadores.': '{n} hunters left.',
   'Assistindo à rodada': 'Watching the round', 'Pombo anterior': 'Previous pigeon', 'Próximo pombo': 'Next pigeon', 'Quem vence?': 'Who wins?',
   'Escolha um pombo e aposte.': 'Pick a pigeon and bet.', 'Apostar neste': 'Bet on this one', 'Nova partida': 'New match', 'Aposta feita': 'Bet placed',
+  'O tempo acabou, e venceu quem eliminou mais caçadores.': 'Time ran out, and whoever killed the most hunters won.',
   'Só restam bots. A rodada vai acabar.': 'Only bots left. The round is ending.', 'Só sobraram bots, e a rodada acabou mais cedo.': 'Only bots were left, so the round ended early.',
   'Apostas encerradas.': 'Bets are closed.', 'Você apostou neste.': 'You bet on this one.', 'Sua aposta está em outro pombo.': 'Your bet is on another pigeon.',
   // lobby

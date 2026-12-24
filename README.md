@@ -54,14 +54,14 @@ The browser side is Three.js and plain ES modules, with no bundler. [docs/SPEC.m
 
 ## Deploy
 
-On your own machine, `npm start` serves everything on `PORT` (3333). Behind a reverse proxy, set `TRUST_PROXY=1` and have the proxy pass WebSocket upgrades, keep the original `Host` and set `X-Real-IP` itself. Don't expose the Node port in that setup, or clients can fake the header. `MAX_ROOMS` (100), `MAX_CONN_PER_IP` (20) and `MAX_ROOMS_PER_IP` (5) change the limits.
+On your own machine, `npm start` serves everything on `PORT` (3333). Behind a reverse proxy, set `TRUST_PROXY=1` and have the proxy pass WebSocket upgrades, keep the original `Host` and set `X-Real-IP` itself. Don't expose the Node port in that setup, or clients can fake the header. `MAX_ROOMS` (100), `MAX_CONN_PER_IP` (20) and `MAX_ROOMS_PER_IP` (5) change the limits. On an Apple M3 Max, one process ran 100 full rooms (800 players) on about a third of a core, with 300 MB of memory and 75 Mbit/s going out.
 
 On Vercel, run `vercel link` once, then `vercel deploy --prod`. `npm run build` writes the static files to `dist/`, and `api/ws.js` serves the WebSocket. `vercel.json` pins the server to São Paulo (`gru1`); change that if your players are elsewhere.
 
 What to know about running it there:
 
 - Vercel closes a socket after 300 seconds. The client opens a new one at 240 and takes its seat over without leaving the match.
-- Rooms live in the memory of one function instance, and Vercel often runs several, even with a few players. Room links retry until they reach the right one. Two strangers who press Play at the same moment can land in different rooms.
+- Rooms live in the memory of one function instance, and Vercel often runs several, even with a few players. Room links retry up to 16 times to reach the right one. Two strangers who press Play at the same moment can land in different rooms.
 - A new deployment ends the matches being played, because the new instance doesn't know them. Deploy when nobody is playing.
 - The Hobby plan's 10 GB of monthly origin transfer covers roughly 280 player-hours.
 

@@ -32,7 +32,7 @@ index.html has an import map: `three` -> `/vendor/three/three.module.js`. `serve
 - Win: last hunter alive, immediately. At time-up: most real kills among the living; tie: fewer mobs killed, then
   earliest last kill. All living at zero kills: nobody wins, "Os pombos venceram".
 - Lost socket: the seat waits 8 s for a `resume` while a mob brain moves the body. After that, or on a clean leave, a bot plays the seat to the end. No public notice.
-- No message but stand-still for 400 s: the player is removed.
+- A player who sends nothing for 400 s, or only stand-still messages, is removed. Waiting in a private lobby doesn't count.
 - No connected human alive: the round ends after BOTS_ONLY_SEC.
 - Public matchmaking: join a public room in lobby, else create one. Lobby lasts LOBBY_SEC, then bots fill the seats.
   Private room (`?sala=code`): starts when anyone sends `start`; joiners mid-round watch until the next round.

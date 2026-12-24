@@ -304,3 +304,22 @@ test('held seats count for their address; idle players are removed', async () =>
   assert.ok(many[1].seen.some((m) => m.t === 'err'));
   await own.close();
 });
+
+test('a socket that left and joined again still holds a countable seat', { timeout: 10_000 }, async (t) => {
+  const own = await start(0, { brains: { createMobBrain: still, createBotBrain: still }, holdMs: 1500 });
+  t.after(() => own.close());
+  const c = await client({}, own.port);
+  const seats = () => c.seen.filter((m) => m.t === 'seat');
+  c.say({ t: 'join', name: 'Ana', create: true });
+  await c.until((m) => m.t === 'lobby');
+  c.say({ t: 'bye' });
+  c.say({ t: 'join', name: 'Ana', create: true });
+  await c.until(() => c.seen.filter((m) => m.t === 'lobby').length === 2);
+  assert.equal(seats().length, 2);
+  c.ws.terminate();
+  await c.closed;
+  const back = await client({}, own.port);
+  back.say({ t: 'resume', token: seats()[1].token });
+  assert.ok(await back.until((m) => m.t === 'lobby'));
+  await own.close();
+});

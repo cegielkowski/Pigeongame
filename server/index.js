@@ -268,7 +268,7 @@ export function attach(server, { brains = realBrains, pingMs = PING_MS, holdMs =
       return;
     }
     if (room && !room.joinable) return refuseJoin(ws, 'Sala cheia ou com partida em andamento.');
-    if (crowded(ws) || (!room && !canOpen(ws))) {
+    if ((!ws.room && crowded(ws)) || (!room && !canOpen(ws))) {
       if (t === 'next') leaveRoom(ws);
       return refuseJoin(ws, 'Limite de salas atingido. Tente daqui a pouco.');
     }
@@ -343,7 +343,7 @@ export function attach(server, { brains = realBrains, pingMs = PING_MS, holdMs =
     else if (msg.t === 'bye') giveUp(ws);
     else if (msg.t === 'join') {
       ws.name = cleanName(msg.name);
-      if (!ws.token) giveSeat(ws);
+      if (seats.get(ws.token) !== ws) giveSeat(ws);
       enter(ws, msg);
     } else if (msg.t === 'next') {
       if (ws.name) enter(ws, msg);
