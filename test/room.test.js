@@ -239,10 +239,12 @@ test('obstacle stops the shot; first body takes it; targets are rewound two tick
   put(g.me, 2, 3);
   put(g.bodies[1], 6, 3);
   g.arm();
+  g.me.body.yaw = Math.PI / 2;
   const wall = g.fire(Math.PI / 2);
   assert.equal(wall.hit, -1);
   assert.ok(Math.abs(wall.len - 1.55) < 1e-6);
 
+  g.me.body.yaw = 0;
   put(g.me, 0, 4);
   put(g.bodies[1], 0, 9);
   put(g.mobs[0], 0.1, 7);
@@ -333,19 +335,19 @@ test('time-up: kills, then fewer mobs, then earliest last kill; zero kills is no
   assert.deepEqual(play([]), { reason: 'none', winner: null });
 });
 
-test('a hunter who leaves becomes a mob', () => {
+test('a bot plays on for a hunter who leaves', () => {
   const g = arena({ names: ['Ana', 'Bia'] });
   put(g.bodies[1], 0, 8);
   g.arm();
   const before = g.json('Ana').length;
   g.room.leave('Bia');
   g.run(1);
-  assert.equal(g.last().alive, 7);
+  assert.equal(g.last().alive, 8);
   assert.equal(g.last().pigeons.length, 68);
   assert.ok(g.json('Ana').slice(before).every((m) => m.t === 'you'));
   g.fire();
-  assert.deepEqual(g.json('Ana', 'die'), [{ t: 'die', id: g.bodies[1].id, real: false, left: 7 }]);
-  assert.equal(g.me.seat.innocents, 1);
+  assert.deepEqual(g.json('Ana', 'die'), [{ t: 'die', id: g.bodies[1].id, real: true, name: 'Bia', left: 7 }]);
+  assert.equal(g.me.seat.kills, 1);
 });
 
 test('round shortens when no human is left alive', () => {
@@ -399,7 +401,8 @@ test('bets close near the end and with two hunters left', () => {
   put(late.bodies[1], 0, 9);
   late.arm();
   late.fire();
-  while (late.last().timeLeft >= BET_CLOSE_SEC) late.run(1);
+  const { feed } = late;
+  while (late.last().timeLeft >= BET_CLOSE_SEC) { feed(); late.run(1); }
   late.room.handle('Bia', { t: 'bet', id: late.me.id });
   late.run(ticks(BET_CLOSE_SEC));
   assert.equal('betWon' in late.json('Bia', 'end')[0], false);
@@ -416,7 +419,7 @@ test('bets close near the end and with two hunters left', () => {
   }
   assert.equal(few.last().alive, 2);
   few.room.handle('Bia', { t: 'bet', id: few.me.id });
-  few.room.leave('Ana');
+  few.run(ticks(ROUND_SEC));
   assert.equal('betWon' in few.json('Bia', 'end')[0], false);
   assert.equal(few.json('Bia', 'err').length, 0);
 });
@@ -563,4 +566,28 @@ test('the dead learn who the living hunters are; a mid-round watcher learns none
   assert.equal(new Map(names).get(ana.id), 'Ana');
   assert.ok(g.log.get('Leo').every((m) => !m.names || m.t === 'lobby'));
   assert.deepEqual(g.json('Ana', 'dead'), []);
+});
+
+test('a shot waits until the body faces it', () => {
+  const g = arena();
+  put(g.mobs[0], 0, -2);
+  g.arm();
+  assert.equal(g.fire(Math.PI), undefined);
+  let yaw;
+  for (let i = 0; i < 8 && !g.json('Ana', 'shot').length; i++) {
+    ({ yaw } = g.me.body);
+    g.run(1);
+  }
+  assert.equal(g.json('Ana', 'shot')[0].hit, g.mobs[0].id);
+  assert.ok(Math.PI - Math.abs(yaw) < 0.5);
+});
+
+test('a lost player keeps moving like a mob and gets the body back on return', () => {
+  const g = arena();
+  g.room.away('Ana');
+  assert.ok(g.me.brain);
+  g.log.set('Ana2', []);
+  g.room.move('Ana', 'Ana2');
+  assert.equal(g.me.brain, null);
+  assert.equal(g.json('Ana2', 'round')[0].you, g.me.id);
 });

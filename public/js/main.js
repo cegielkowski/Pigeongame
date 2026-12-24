@@ -676,5 +676,7 @@ hud.sound();
 hud.record();
 seedExtras();
 go('menu');
+// disabled in the HTML: an early tap would submit the form and reload
+$('play').disabled = $('friends').disabled = false;
 stage.resize();
 loop();

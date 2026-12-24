@@ -6,7 +6,7 @@ export const ROUND_SEC = 180;
 export const LOBBY_SEC = 8;
 export const RESULTS_SEC = 15;
 export const LOCK_SEC = 10;
-export const BOTS_ONLY_SEC = 20;
+export const BOTS_ONLY_SEC = 4;
 export const BET_CLOSE_SEC = 8;
 
 export const HALF = 20;

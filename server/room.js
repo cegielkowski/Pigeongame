@@ -13,6 +13,9 @@ const YOU_TICKS = 4;
 const REWIND_TICKS = 2;
 // past 250 ms, shooter eats the lag: slow pong must not buy more
 const MAX_LAG_TICKS = 5;
+// a shot waits for the body to face it, so nobody dies to a gun pointed elsewhere
+const FACE_TICKS = 8;
+const FACE_RAD = 0.5;
 const NEAR_MIN_SEC = 3;
 const NEAR_DIST = 3;
 const LOBBY_IDLE_SEC = 600;
@@ -328,7 +331,7 @@ export function createRoom({ rng, priv = false, code, send, brains, assign = shu
     steer(p, action);
     if (action.coo) p.wantCoo = true;
     if (action.gun !== undefined) setGun(p, action.gun);
-    if (action.fire !== undefined) p.fire = { aim: action.fire, lag: 0 };
+    if (action.fire !== undefined) p.fire = { aim: action.fire, lag: 0, till: tick + FACE_TICKS };
   }
 
   function steer(p, { d, g, aim, peck }) {
@@ -516,7 +519,13 @@ export function createRoom({ rng, priv = false, code, send, brains, assign = shu
     // random order: a same-tick duel must not favour low ids
     if (shooters.length > 1) shuffle(shooters, rng);
     for (const p of shooters) {
-      if (!p.dead && p.gun === 'ready' && !locked() && hungerOf(p) < 1) shoot(p, p.fire);
+      const able = !p.dead && p.gun === 'ready' && !locked() && hungerOf(p) < 1;
+      const facing = Math.abs(wrap(p.fire.aim - p.body.yaw)) < FACE_RAD;
+      if (able && facing) shoot(p, p.fire);
+      else if (able && tick < p.fire.till) {
+        p.intent.aim = p.fire.aim;
+        continue;
+      }
       p.fire = null;
     }
     for (const p of pigeons) {
@@ -560,11 +569,22 @@ export function createRoom({ rng, priv = false, code, send, brains, assign = shu
     else sendRound(player);
   }
 
+  /** Socket lost, seat held: standing dead still would out a human. */
+  function away(key) {
+    const player = players.get(key);
+    const p = player?.seat?.alive && player.seat.p;
+    if (p) Object.assign(p, { brain: brains.createMobBrain(p.rng), wantGun: false, fire: null, thinkAt: tick, sawShots: shots.length, sawDeaths: deaths.length });
+  }
+
   /** Same player, new socket. */
   function move(from, to) {
     const player = players.get(from);
     players.delete(from);
     players.set(to, Object.assign(player, { key: to, youLast: '' }));
+    if (player.seat?.alive && player.seat.p.brain) {
+      player.seat.p.brain = null;
+      steer(player.seat.p, { d: -1, g: 0, peck: false });
+    }
     if (phase === PHASE.LOBBY) sendLobby();
     else sendRound(player, true);
   }
@@ -578,14 +598,11 @@ export function createRoom({ rng, priv = false, code, send, brains, assign = shu
     if (!seat) return;
     seat.player = null;
     if (!seat.alive) return;
-    const { p } = seat;
-    Object.assign(p, {
-      seat: null, brain: brains.createMobBrain(p.rng), wantGun: false, fire: null, thinkAt: tick,
-      sawShots: shots.length, sawDeaths: deaths.length,
+    // a bot plays on: a leaver must not hand anyone the round
+    seat.bot = true;
+    Object.assign(seat.p, {
+      brain: brains.createBotBrain(seat.p.rng), wantGun: false, fire: null, thinkAt: tick, sawShots: shots.length, sawDeaths: deaths.length,
     });
-    if (phase !== PHASE.PLAY) return;
-    dropSeat(seat);
-    if (left <= 1) finish('last');
   }
 
   function handle(key, msg, rtt = 0) {
@@ -601,12 +618,13 @@ export function createRoom({ rng, priv = false, code, send, brains, assign = shu
     else if (msg.t === 'in') steer(p, msg);
     else if (msg.t === 'coo') p.wantCoo = true;
     else if (msg.t === 'gun') setGun(p, msg.on);
-    else if (msg.t === 'fire') p.fire = { aim: msg.aim, lag: Math.min(MAX_LAG_TICKS, Math.round(rtt / DT)) };
+    else if (msg.t === 'fire') p.fire = { aim: msg.aim, lag: Math.min(MAX_LAG_TICKS, Math.round(rtt / DT)), till: tick + FACE_TICKS };
   }
 
   return {
     join,
     move,
+    away,
     leave,
     handle,
     step,

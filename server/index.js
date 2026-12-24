@@ -30,11 +30,15 @@ const MAX_PER_IP = Number(process.env.MAX_CONN_PER_IP ?? 20);
 const MAX_ROOMS_PER_IP = Number(process.env.MAX_ROOMS_PER_IP ?? 5);
 // Vercel: sockets die at maxDuration (300 s), and other instances hold other rooms
 const CLOUD = !!process.env.VERCEL;
+// sockets come from a reverse proxy: trust its client address
+const PROXIED = CLOUD || process.env.TRUST_PROXY === '1';
+const MAX_OPENS = 20;
+const IDLE_MS = 400_000;
 const MAX_BAD_CODES = CLOUD ? 80 : 10;
 const SWAP_SEC = 240;
 const HOLD_MS = 8000;
 const CLEAN_CLOSE = [1000, 1005, 1008, 1009];
-const BAD_CODE_MS = 60_000;
+const WINDOW_MS = 60_000;
 const MSG_RATE = 30;
 const MSG_BURST = 60;
 const SKIP_BYTES = 64 * 1024;
@@ -145,10 +149,11 @@ function send(ws, data) {
 }
 
 /** Puts the game on an HTTP server's upgrade event. */
-export function attach(server, { brains = realBrains, pingMs = PING_MS, holdMs = HOLD_MS } = {}) {
+export function attach(server, { brains = realBrains, pingMs = PING_MS, holdMs = HOLD_MS, idleMs = IDLE_MS } = {}) {
   const rooms = new Map();
   const perIp = new Map();
   const badCodes = new Map();
+  const opens = new Map();
   const wss = new WebSocketServer({ noServer: true, maxPayload: 512 });
   // token -> socket holding that seat, open or just lost
   const seats = new Map();
@@ -170,10 +175,18 @@ export function attach(server, { brains = realBrains, pingMs = PING_MS, holdMs =
   function canOpen(ws) {
     // leaving a room alone in it frees its slot
     const kept = [...rooms.values()].filter((r) => r !== ws.room || r.playerCount > 1);
-    return kept.length < MAX_ROOMS && kept.filter((r) => r.ip === ws.ip).length < MAX_ROOMS_PER_IP;
+    return count(opens, ws.ip).n < MAX_OPENS && kept.length < MAX_ROOMS && kept.filter((r) => r.ip === ws.ip).length < MAX_ROOMS_PER_IP;
+  }
+
+  function count(map, ip) {
+    const now = performance.now();
+    let hit = map.get(ip);
+    if (!hit || now - hit.since > WINDOW_MS) map.set(ip, hit = { n: 0, since: now });
+    return hit;
   }
 
   function openRoom(priv, ip) {
+    count(opens, ip).n++;
     let code;
     do code = Array.from({ length: 5 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join('');
     while (rooms.has(code));
@@ -192,13 +205,23 @@ export function attach(server, { brains = realBrains, pingMs = PING_MS, holdMs =
   }
 
   function giveSeat(ws, token = randomBytes(12).toString('hex')) {
+    if (seats.get(ws.token) === ws) seats.delete(ws.token);
     ws.token = token;
     seats.set(token, ws);
     send(ws, { t: 'seat', token, ...(CLOUD && { ttl: SWAP_SEC }) });
   }
 
+  // a held seat still counts for its address, or dropped sockets would pile up free seats
+  function release(ws) {
+    if (!ws.gone) return;
+    const n = perIp.get(ws.ip) - 1;
+    if (n) perIp.set(ws.ip, n);
+    else perIp.delete(ws.ip);
+  }
+
   function giveUp(ws) {
     clearTimeout(ws.hold);
+    release(ws);
     if (seats.get(ws.token) === ws) seats.delete(ws.token);
     leaveRoom(ws);
   }
@@ -208,15 +231,17 @@ export function attach(server, { brains = realBrains, pingMs = PING_MS, holdMs =
     const room = old?.room;
     if (!room || rooms.get(room.code) !== room || ws.room) return send(ws, { t: 'err', msg: 'Sala não encontrada.', retry: CLOUD });
     clearTimeout(old.hold);
+    release(old);
     old.room = null;
-    Object.assign(ws, { room, name: old.name });
+    Object.assign(ws, { room, name: old.name, lastIn: old.lastIn, actedAt: old.actedAt });
     giveSeat(ws, token);
     guard(room, () => room.move(old, ws));
   }
 
   function onClose(ws, code) {
+    ws.gone = true;
     if (!ws.room || CLEAN_CLOSE.includes(code)) return giveUp(ws);
-    if (ws.lastIn) guard(ws.room, () => ws.room.handle(ws, { ...ws.lastIn, d: -1, g: 0, peck: false }));
+    guard(ws.room, () => ws.room.away(ws));
     ws.hold = setTimeout(giveUp, holdMs, ws);
   }
 
@@ -226,12 +251,9 @@ export function attach(server, { brains = realBrains, pingMs = PING_MS, holdMs =
   }
 
   function findByCode(ws, code) {
-    const now = performance.now();
-    let bad = badCodes.get(ws.ip);
-    if (!bad || now - bad.since > BAD_CODE_MS) bad = { n: 0, since: now };
+    const bad = count(badCodes, ws.ip);
     const room = bad.n < MAX_BAD_CODES && rooms.get(code.trim().toUpperCase());
     if (room) return room;
-    badCodes.set(ws.ip, bad);
     if (++bad.n < MAX_BAD_CODES) refuseJoin(ws, 'Sala não encontrada.', CLOUD);
     else {
       send(ws, { t: 'err', msg: 'Muitas tentativas. Espere um minuto.' });
@@ -274,6 +296,13 @@ export function attach(server, { brains = realBrains, pingMs = PING_MS, holdMs =
     }
   }
 
+  // a forgotten tab would keep rounds running, and billed, for ever
+  function kickIdle(ws) {
+    giveUp(ws);
+    send(ws, { t: 'err', msg: 'Você ficou parado e saiu da sala.' });
+    ws.close(1000, 'idle');
+  }
+
   function heard(ws) {
     ws.heardAt = performance.now();
     if (!ws.muted) return;
@@ -313,6 +342,8 @@ export function attach(server, { brains = realBrains, pingMs = PING_MS, holdMs =
     const msg = parse(data, isBinary);
     if (!msg) return ws.close(1008, 'bad message');
     heard(ws);
+    // the client itself sends a stand-still when a round ends or its tab hides
+    if (msg.t !== 'in' || msg.g || msg.peck) ws.actedAt = now;
     if (msg.t === 'resume') resume(ws, msg.token);
     else if (msg.t === 'bye') giveUp(ws);
     else if (msg.t === 'join') {
@@ -331,14 +362,14 @@ export function attach(server, { brains = realBrains, pingMs = PING_MS, holdMs =
   server.on('upgrade', (req, socket, head) => {
     socket.on('error', () => socket.destroy());
     const refuse = (status) => socket.end(`HTTP/1.1 ${status}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
-    const ip = (CLOUD && req.headers['x-real-ip']) || socket.remoteAddress;
+    const ip = (PROXIED && req.headers['x-real-ip']) || socket.remoteAddress;
     if (!sameOrigin(req)) return refuse('403 Forbidden');
     if ((perIp.get(ip) ?? 0) >= MAX_PER_IP) return refuse('429 Too Many Requests');
     wss.handleUpgrade(req, socket, head, (ws) => {
       perIp.set(ip, (perIp.get(ip) ?? 0) + 1);
       const now = performance.now();
       Object.assign(ws, {
-        ip, room: null, name: '', tokens: MSG_BURST, seenAt: now, heardAt: now, lastIn: null, muted: false, missed: 0, rtts: [],
+        ip, room: null, name: '', tokens: MSG_BURST, seenAt: now, heardAt: now, actedAt: now, lastIn: null, muted: false, missed: 0, rtts: [],
       });
       ws.on('error', () => ws.terminate());
       ws.on('pong', () => onPong(ws));
@@ -346,20 +377,18 @@ export function attach(server, { brains = realBrains, pingMs = PING_MS, holdMs =
       ws.on('message', (data, isBinary) => onMessage(ws, data, isBinary));
       ws.on('close', (code) => {
         onClose(ws, code);
-        const n = perIp.get(ip) - 1;
-        if (n) perIp.set(ip, n);
-        else perIp.delete(ip);
       });
     });
   });
 
   const pinger = setInterval(() => {
     for (const ws of wss.clients) {
-      if (ws.missed >= MAX_MISSED) ws.terminate();
+      if (ws.room && performance.now() - ws.actedAt > idleMs) kickIdle(ws);
+      else if (ws.missed >= MAX_MISSED) ws.terminate();
       else ping(ws);
     }
     const now = performance.now();
-    for (const [ip, bad] of badCodes) if (now - bad.since > BAD_CODE_MS) badCodes.delete(ip);
+    for (const map of [badCodes, opens]) for (const [ip, { since }] of map) if (now - since > WINDOW_MS) map.delete(ip);
   }, pingMs);
 
   let due = performance.now() + TICK_MS;
@@ -369,7 +398,9 @@ export function attach(server, { brains = realBrains, pingMs = PING_MS, holdMs =
     if (now - due > TICK_MS * MAX_CATCH_UP) due = now;
     for (; due <= now; due += TICK_MS) {
       for (const room of rooms.values()) {
+        const before = room.phase;
         guard(room, () => room.step());
+        if (before === PHASE.PLAY && room.phase === PHASE.RESULTS) console.log(`round over: ${room.playerCount} connected, ${rooms.size} rooms open`);
         if (room.expired) expire(room);
       }
     }

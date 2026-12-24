@@ -189,7 +189,8 @@ export function createBoard({ reducedMotion = false } = {}) {
       if (!asked) {
         asked = true;
         // after the game itself: 2 MB of mascot must not delay the first match
-        if (!navigator.connection?.saveData) setTimeout(() => loadMoot().then((m) => { moot = m; posed = -1; }, () => {}), 1500);
+        const link = navigator.connection;
+        if (!link?.saveData && (link?.effectiveType ?? '4g') === '4g') setTimeout(() => loadMoot().then((m) => { moot = m; posed = -1; }, () => {}), 1500);
       }
       now = sec;
       const step = Math.floor(sec / TURN) % (ADS.length * 2);

@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="Pombo">
 <meta property="og:title" content="Pombo / Pigeon">
 <meta property="og:description" content="Oito caçadores disfarçados numa praça cheia de pombos. / Eight hunters disguised in a plaza full of pigeons.">
-<meta property="og:image" content="__ORIGIN__/img/og.jpg">
+<meta property="og:image" content="/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,6 +26,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Bowlby+One&family=Fredoka:wght@600&display=swap">
 <link rel="stylesheet" href="/style.css">
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.js"}}</script>
+<link rel="modulepreload" href="/vendor/three/three.core.js">
+<link rel="modulepreload" href="/js/scene.js">
+<link rel="modulepreload" href="/js/pigeons.js">
 <script type="module" src="/js/main.js"></script>
 </head>
 <body>
@@ -102,8 +105,8 @@
       <label for="name">Seu nome</label>
       <div><input id="name" maxlength="16" required spellcheck="false"><button type="button" id="dice">Trocar</button></div>
     </div>
-    <button type="submit" class="go" id="play">JOGAR</button>
-    <button type="button" id="friends">Jogar com amigos</button>
+    <button type="submit" class="go" id="play" disabled>JOGAR</button>
+    <button type="button" id="friends" disabled>Jogar com amigos</button>
     <p id="error" role="alert" hidden></p>
     <p id="keys"><span class="desk"><kbd>WASD</kbd> anda, <kbd>Shift</kbd> corre, <kbd>E</kbd> bica, <kbd>Q</kbd> faz pruuu, <kbd>Espaço</kbd> saca e guarda a arma, <kbd>clique</kbd> atira</span><span class="mob">Dedo esquerdo anda; arraste longe para correr. Direito olha. Segure Atirar para mirar, solte para atirar.</span></p>
     <p id="record"></p>
@@ -138,7 +141,7 @@
 
 <section id="lost" role="alertdialog" aria-labelledby="lost-t" hidden>
   <h2 id="lost-t">Conexão caiu</h2>
-  <p>Se a rodada estava rolando, seu pombo virou um pombo comum. Entre em outra.</p>
+  <p>Se a rodada estava rolando, um bot assumiu seu pombo. Entre em outra.</p>
   <div class="row"><button type="button" class="go" id="retry">Reconectar</button><button type="button" class="leave">Voltar ao início</button></div>
 </section>
 

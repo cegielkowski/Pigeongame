@@ -18,6 +18,7 @@ export function connect({ onOpen, onFrame, onMessage, onStall, onClose }) {
   let lostAt = 0;
   let lookups = 0;
   let swapping = false;
+  let swaps = 0;
   let timer;
 
   const fail = () => {
@@ -27,7 +28,9 @@ export function connect({ onOpen, onFrame, onMessage, onStall, onClose }) {
   };
   const again = (resume) => {
     if (lostAt && performance.now() - lostAt > HOLD_MS) return fail();
-    timer = setTimeout(open, RETRY_MS, resume);
+    // still playing on the old socket: no hurry, back off
+    const wait = resume && !lostAt ? Math.min(4000, RETRY_MS * 1.5 ** swaps++) : RETRY_MS;
+    timer = setTimeout(open, wait, resume);
   };
   const swap = () => {
     if (swapping) return;
@@ -63,6 +66,7 @@ export function connect({ onOpen, onFrame, onMessage, onStall, onClose }) {
           }
           ws = next;
           swapping = false;
+          swaps = 0;
           lostAt = 0;
           onStall(false);
         }
@@ -85,6 +89,8 @@ export function connect({ onOpen, onFrame, onMessage, onStall, onClose }) {
       ws = null;
       lostAt = performance.now();
       onStall(true);
+      clearTimeout(timer);
+      swapping = false;
       swap();
     };
   }

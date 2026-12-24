@@ -6,12 +6,12 @@ Social stealth game: hunters hide among pigeons. Read [docs/SPEC.md](docs/SPEC.m
 
 ```sh
 npm start                  # http://localhost:3333
-npm test                   # all tests, about 10 s
+npm test                   # all tests, about 15 s
 npm run sim 40             # balance numbers; modes: passive, active, full
 npm run build              # static files into dist/, as Vercel does
 ```
 
-There is no linter and no bundler. The browser loads `public/js` and `shared` as they are.
+There is no linter and no bundler; the build only copies files and minifies Three.js. Pushing to `main` deploys, and a deployment ends matches in progress. The browser loads `public/js` and `shared` as they are.
 
 ## Layout
 

@@ -17,7 +17,7 @@ index.html has an import map: `three` -> `/vendor/three/three.module.js`. `serve
 - All pigeons spawn on the same tick. Ids: random u8 permutation per round, no order correlation. Plumage random for all.
 - Guns locked for LOCK_SEC. Draw: GUN flag on at once, can fire after DRAW_SEC. No running or pecking while out.
   After firing: cannot holster for LOCKED_OUT_SEC, then HOLSTER_SEC to put away. RELOAD_SEC between shots.
-- Shot: hitscan along the yaw the client sends, RANGE (whole plaza; bots hold fire past BOT_RANGE), blocked by tall obstacles, first body within CORE_R dies, else first within HIT_R,
+- Shot: hitscan along the yaw the client sends, RANGE (whole plaza; bots hold fire past BOT_RANGE), blocked by tall obstacles. It leaves only once the body faces the aim (FACE_RAD), within FACE_TICKS. First body within CORE_R dies, else first within HIT_R,
   mob included. Targets are rewound 2 ticks (client interpolation) plus the shooter's RTT, capped at 250 ms.
 - Noise: mobs within SCARE_R run away for ~SCARE_SEC, the others freeze ~1 s and look. Shooter is left alone in a circle.
 - Killing a mob: bread collar (BREAD flag) for BREAD_SEC, visible to everyone. Only penalty.
@@ -31,8 +31,9 @@ index.html has an import map: `three` -> `/vendor/three/three.module.js`. `serve
   DOOMED mobs stop eating one by one inside FAST_SEC, so the crowd starves away. Hunters dead of hunger give nobody a kill.
 - Win: last hunter alive, immediately. At time-up: most real kills among the living; tie: fewer mobs killed, then
   earliest last kill. All living at zero kills: nobody wins, "Os pombos venceram".
-- Lost socket: the seat waits 8 s for a `resume`. After that, or on a clean leave, a mob brain takes the body, hunter count drops, no other public notice.
-- No connected human alive in a round: timeLeft = min(timeLeft, BOTS_ONLY_SEC).
+- Lost socket: the seat waits 8 s for a `resume` while a mob brain moves the body. After that, or on a clean leave, a bot plays the seat to the end. No public notice.
+- No message but stand-still for 400 s: the player is removed.
+- No connected human alive: the round ends after BOTS_ONLY_SEC.
 - Public matchmaking: join a public room in lobby, else create one. Lobby lasts LOBBY_SEC, then bots fill the seats.
   Private room (`?sala=code`): starts when anyone sends `start`; joiners mid-round watch until the next round.
 - After results, the room returns to lobby with whoever stayed. A dead player can leave for a new room at once.

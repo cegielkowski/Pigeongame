@@ -282,3 +282,17 @@ test('a dropped socket gets its seat back; a live one can be swapped; a stranger
   assert.equal(own.rooms.get(room).playerCount, 1);
   await own.close();
 });
+
+test('held seats count for their address; idle players are removed', async () => {
+  const own = await start(0, { brains: { createMobBrain: still, createBotBrain: still }, holdMs: 1500, idleMs: 600, pingMs: 100 });
+  const many = await Promise.all(Array.from({ length: 20 }, () => client({}, own.port)));
+  many[0].say({ t: 'join', name: 'Ana', create: true });
+  await many[0].until((m) => m.t === 'lobby');
+  many[0].ws.terminate();
+  await many[0].closed;
+  await assert.rejects(client({}, own.port), /429/);
+  many[1].say({ t: 'join', name: 'Bia', create: true });
+  assert.equal(await many[1].closed, 1000);
+  assert.ok(many[1].seen.some((m) => m.t === 'err'));
+  await own.close();
+});

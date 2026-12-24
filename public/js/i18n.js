@@ -52,10 +52,11 @@ export const EN = {
   '1 rodada': '1 round', '{n} rodadas': '{n} rounds', '1 vitória': '1 win', '{n} vitórias': '{n} wins', '1 caçador': '1 hunter', '{n} caçadores': '{n} hunters',
   '1 pombo inocente': '1 innocent pigeon', '{n} pombos inocentes': '{n} innocent pigeons', '{a}, {b}, {c} e {d}.': '{a}, {b}, {c} and {d}.',
   // lost connection and errors
-  'Conexão caiu': 'Connection lost', 'Se a rodada estava rolando, seu pombo virou um pombo comum. Entre em outra.': 'If a round was on, your pigeon is an ordinary pigeon now. Join another.',
+  'Conexão caiu': 'Connection lost', 'Se a rodada estava rolando, um bot assumiu seu pombo. Entre em outra.': 'If a round was on, a bot took over your pigeon. Join another.',
   'Reconectar': 'Reconnect', 'Voltar ao início': 'Back to start', 'Não deu para conectar ao servidor. Tente de novo.': 'Could not reach the server. Try again.',
   'A praça caiu. Entre de novo.': 'The plaza crashed. Join again.', 'Sala não encontrada.': 'Room not found.', 'Muitas tentativas. Espere um minuto.': 'Too many tries. Wait a minute.',
   'Sala cheia ou com partida em andamento.': 'Room full or already playing.', 'Limite de salas atingido. Tente daqui a pouco.': 'Too many rooms right now. Try again soon.',
+  'Você ficou parado e saiu da sala.': 'You were idle and left the room.',
   'Sala fechada por falta de uso.': 'Room closed for being idle.',
   // album
   'Álbum': 'Album', 'Chapéus': 'Hats', 'Só aparecem na revelação, no fim da rodada.': 'They only show at the reveal, when the round ends.', 'Fechar': 'Close',
