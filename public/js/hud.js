@@ -99,6 +99,7 @@ export const hud = {
     show($('#cross'), out && you.gun !== 'holstering');
     $('#cross').classList.toggle('wait', you.gun !== 'ready' || reloading || hungry);
     show($('#t-fire'), out);
+    $('#t-fire').classList.toggle('wait', you.gun !== 'ready' || reloading || hungry || locked);
     $('#t-gun').disabled = locked;
     text($('#t-gun'), t(!out ? 'Sacar' : leaving ? 'Vai guardar' : 'Guardar'));
 
@@ -192,8 +193,7 @@ export const hud = {
     if (me) {
       const title = me.title === 'Figurante' ? '' : t('Você foi {title}', { title: t(me.title) });
       const place = won || !winner ? '' : t('{n}º lugar', { n: me.place });
-      const line = [title, place].filter(Boolean).join(', ');
-      if (line) bits.push(`${line}.`);
+      for (const line of [title, place]) if (line) bits.push(`${line}.`);
     }
     const hunter = killer && end.players.find((p) => p.id === killer.id);
     if (hunter) bits.push(t('Quem te pegou foi {name}, a {d}.', { name: hunter.name, d: meters(killer.dist) }));

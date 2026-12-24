@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { F } from '/shared/protocol.js';
+import { t } from './i18n.js';
 import { at, canvasTexture, createSprites, merge, posterMaterial } from './scene.js';
 
 const MAX = 90;
@@ -195,9 +196,9 @@ const wordTexture = () => canvasTexture(512, 128, (g) => {
     g.font = `${size}px "Bowlby One", "Arial Black", Impact, sans-serif`;
     g.lineWidth = 16;
     g.strokeStyle = '#1B1D21';
-    g.strokeText(word, 128 + i * 256, 66, 230);
+    g.strokeText(t(word), 128 + i * 256, 66, 230);
     g.fillStyle = color;
-    g.fillText(word, 128 + i * 256, 66, 230);
+    g.fillText(t(word), 128 + i * 256, 66, 230);
   });
 });
 
@@ -540,8 +541,7 @@ export function createFlock(scene) {
     let i = 0;
     for (const c of map.values()) {
       if (i >= MAX_CRUMBS) break;
-      const x = c.x ?? c[0];
-      const z = c.z ?? c[1];
+      const { x, z } = c;
       const s = 0.95 + ((Math.abs(x * 7.3 + z * 3.1)) % 0.4);
       compose(world, x, 0, z, 0, x * 9 + z * 5, 0, s, s, s).toArray(crumbs.instanceMatrix.array, i++ * 16);
     }
@@ -549,9 +549,9 @@ export function createFlock(scene) {
     crumbs.instanceMatrix.needsUpdate = true;
   }
 
-  function reveal(ids, hatMap = null) {
+  function reveal(ids, hats = new Map()) {
     shown = new Set(ids);
-    shownHats = hatMap instanceof Map ? hatMap : new Map(Object.entries(hatMap ?? {}).map(([id, hat]) => [Number(id), hat]));
+    shownHats = hats;
     for (const b of birds.values()) paint(b);
   }
 

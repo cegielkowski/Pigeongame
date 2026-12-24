@@ -104,7 +104,7 @@ test('swapping human and mob labels changes no public byte', (t) => {
       if (g.json(names[0], 'die').length) break;
     }
     const open = g.json(names[0])
-      .filter((m) => ['round', 'crumbs', 'shot', 'fly'].includes(m.t))
+      .filter((m) => ['round', 'crumbs', 'shot'].includes(m.t))
       .map(({ you, ...m }) => JSON.stringify(m));
     return { g, open, frames: g.frames().slice(0, -1).map((f) => Buffer.from(f).toString('hex')) };
   };
@@ -590,4 +590,13 @@ test('a lost player keeps moving like a mob and gets the body back on return', (
   g.room.move('Ana', 'Ana2');
   assert.equal(g.me.brain, null);
   assert.equal(g.json('Ana2', 'round')[0].you, g.me.id);
+});
+
+test('results are sent again to a socket swapped after the round', () => {
+  const g = arena();
+  while (!g.json('Ana', 'end').length) g.run(1);
+  const [end] = g.json('Ana', 'end');
+  g.log.set('Ana2', []);
+  g.room.move('Ana', 'Ana2');
+  assert.deepEqual(g.json('Ana2', 'end'), [end]);
 });

@@ -48,17 +48,18 @@ aim yaw, peck held) · `{t:'coo'}` · `{t:'gun',on}` · `{t:'fire',aim}` · `{t:
 
 Server -> client (JSON):
 - `{t:'lobby',room,priv,names:[...],startsIn:sec|null,max}` on every change
-- `{t:'round',you:id|null,looks:[[id,plumage]...],crumbs:[[cid,x,z]...],hunters:n}` you is null for a watcher
+- `{t:'round',at:startTick,you:id|null,looks:[[id,plumage]...],crumbs:[[cid,x,z]...],hunters:n}` you is null for a watcher
 - `{t:'seat',token,ttl?}` after `join` or `resume`; with `ttl`, open a new socket and `resume` within that many seconds
-- a `round` with `resume:true` is a refresh for a swapped socket, not a new round
+- a `round` with `resume:true` is a refresh for a swapped socket; it is a new round only if `at` changed. During results the `end` is sent again after it
 - `{t:'crumbs',add:[[cid,x,z]],del:[cid]}`
 - `{t:'shot',id,x,z,yaw,len,hit:id|-1}` public
 - `{t:'die',id,real,name?,starved?,left}` public
-- `{t:'you',hunger:0..1,gun:'hidden'|'drawing'|'ready'|'spent'|'holstering',reload:0..1,kills,innocents,bread:sec}` private, on change, at most 5/s
+- `{t:'you',hunger:0..1,gun:'hidden'|'drawing'|'ready'|'spent'|'holstering',reload:0..1,kills,innocents,bread:sec,starve:sec}` private, on change, at most 5/s
 - `{t:'whiz',yaw}` private, a shot passed within WHIZ_DIST
 - `{t:'dead',by:id,killer:name,x,z,left,names:[[id,name]]}` private; names of the living hunters, bots unmarked, so the dead can follow them.
+  Hunger: `starved:true` instead of `by,killer,x,z`.
   Someone who only joined to watch gets no names: it could be a player's second tab
-- `{t:'end',reason:'last'|'time'|'none',winner:index|-1,you:index|-1,betWon?:bool,players:[{id,name,bot,kills,innocents,shots,survived,place,alive,title,crumbs}],near:{name,sec,dist}|null}`
+- `{t:'end',reason:'last'|'time'|'none',winner:index|-1,you:index|-1,betWon?:bool,players:[{id,name,bot,kills,innocents,shots,survived,place,alive,starved,title,crumbs}],near:{name,sec,dist}|null}`
   near: the hunter who stayed closest to you longest without either shooting the other
 - `{t:'err',msg,retry?}` `retry`: another instance may hold the room, ask again; else the client returns to the menu; late bets are dropped silently
 - `you.hunger` 1 = starving, cannot fire, `you.reload` = fraction left (0 = ready)

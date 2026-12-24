@@ -164,7 +164,7 @@ export function attach(server, { brains = realBrains, pingMs = PING_MS, holdMs =
     } catch (err) {
       console.error(`room ${room.code} crashed`, err);
       rooms.delete(room.code);
-      for (const ws of wss.clients) {
+      for (const ws of new Set([...wss.clients, ...seats.values()])) {
         if (ws.room !== room) continue;
         ws.room = null;
         send(ws, { t: 'err', msg: 'A praça caiu. Entre de novo.' });
@@ -288,7 +288,7 @@ export function attach(server, { brains = realBrains, pingMs = PING_MS, holdMs =
 
   function expire(room) {
     rooms.delete(room.code);
-    for (const ws of wss.clients) {
+    for (const ws of new Set([...wss.clients, ...seats.values()])) {
       if (ws.room !== room) continue;
       ws.room = null;
       send(ws, { t: 'err', msg: 'Sala fechada por falta de uso.' });
@@ -383,6 +383,8 @@ export function attach(server, { brains = realBrains, pingMs = PING_MS, holdMs =
 
   const pinger = setInterval(() => {
     for (const ws of wss.clients) {
+      // waiting for friends is not idling; the lobby has its own expiry
+      if (ws.room?.priv && ws.room.phase === PHASE.LOBBY) ws.actedAt = performance.now();
       if (ws.room && performance.now() - ws.actedAt > idleMs) kickIdle(ws);
       else if (ws.missed >= MAX_MISSED) ws.terminate();
       else ping(ws);

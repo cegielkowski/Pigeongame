@@ -137,6 +137,7 @@ export function createRoom({ rng, priv = false, code, send, brains, assign = shu
   function sendRound(player, resume = false) {
     send(player.key, {
       t: 'round',
+      at: started,
       you: (resume && !player.seat?.alive ? null : player.seat?.id) ?? null,
       ...(resume && { resume }),
       looks: pigeons.map((p) => [p.id, p.plumage]),
@@ -258,7 +259,7 @@ export function createRoom({ rng, priv = false, code, send, brains, assign = shu
     pigeons.sort((a, b) => a.id - b.id);
     view = decodeFrame(frame()).pigeons;
     for (const player of humans) {
-      player.bet = null;
+      player.bet = player.end = null;
       sendRound(player);
     }
   }
@@ -274,7 +275,7 @@ export function createRoom({ rng, priv = false, code, send, brains, assign = shu
       crumbs: s.crumbs,
     }));
     for (const player of players.values()) {
-      send(player.key, {
+      send(player.key, player.end = {
         t: 'end',
         reason: none ? 'none' : reason,
         winner: none ? -1 : 0,
@@ -586,7 +587,10 @@ export function createRoom({ rng, priv = false, code, send, brains, assign = shu
       steer(player.seat.p, { d: -1, g: 0, peck: false });
     }
     if (phase === PHASE.LOBBY) sendLobby();
-    else sendRound(player, true);
+    else {
+      sendRound(player, true);
+      if (phase === PHASE.RESULTS && player.end) send(to, player.end);
+    }
   }
 
   function leave(key) {

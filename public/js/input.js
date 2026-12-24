@@ -1,6 +1,6 @@
 const MOVE = {
   KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1],
-  KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0],
+  KeyA: [-1, 0], KeyD: [1, 0],
 };
 const TAP_PX = 7;
 const LOOK_TOUCH = 0.0055;
@@ -26,7 +26,6 @@ export function createInput(canvas, on) {
     // slower look while aiming
     aiming: false,
     get locked() { return document.pointerLockElement === canvas; },
-    get mode() { return mode; },
     get refused() { return refused; },
     setMode(next) {
       mode = next;
@@ -49,6 +48,11 @@ export function createInput(canvas, on) {
       const peck = peckHeld || peckTap;
       peckTap = false;
       return { moving: len > 0.2, angle: Math.atan2(x, y), run, peck };
+    },
+    /** Arrow keys turn the camera, for playing without a mouse. */
+    turn(dt) {
+      const dir = (keys.has('ArrowRight') ? 1 : 0) - (keys.has('ArrowLeft') ? 1 : 0);
+      if (dir && mode === 'play') look(dir * dt, 0, api.aiming ? 0.9 : 2.4);
     },
     lock() {
       if (refused || api.locked || document.body.classList.contains('touch')) return Promise.resolve(api.locked);
@@ -81,6 +85,7 @@ export function createInput(canvas, on) {
     if (e.code === 'KeyE') peckHeld = peckTap = true;
     if (e.code === 'KeyQ') on.coo();
     if (e.code === 'Space') on.draw();
+    if (e.code === 'Enter' && !typing(e)) on.fire();
     if (e.code === 'Tab') on.pulse();
     if (e.code === 'KeyH') on.help();
     if (e.code === 'Escape') on.help(false);

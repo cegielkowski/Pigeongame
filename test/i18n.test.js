@@ -5,7 +5,7 @@ import { EN } from '../public/js/i18n.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const missing = (keys) => [...new Set(keys)].filter((k) => /\p{L}{2}/u.test(k) && !(k in EN));
-const SAME = ['Português', 'Pombo', 'POMBO', 'WASD', 'Shift', 'Esc', 'Tab'];
+const SAME = ['Português', 'Pombo', 'POMBO', 'WASD', 'Shift', 'Esc', 'Tab', 'Enter'];
 
 test('every text in index.html has an English version', () => {
   const body = read('public/index.html').split('<body>')[1];
@@ -19,7 +19,8 @@ test('every accented string and billboard line has an English version', () => {
   const names = /const (?:NAMES|BOT_NAMES) = \[[^\]]*\]/g;
   const keys = files.flatMap((f) => [...read(f).replace(names, '').matchAll(/(?<=[(,?:\[] ?|^\s*)'((?:[^'\\\n]|\\.)*[À-ú](?:[^'\\\n]|\\.)*)'/gm)].map((m) => m[1].replaceAll('\\u00a0', '\u00a0')));
   const painted = [...read('public/js/scene.js').matchAll(/(?:text|small)\(g, '([^']+)'/g)].map((m) => m[1]);
-  assert.deepEqual(missing([...keys, ...painted]).filter((k) => !SAME.includes(k)), []);
+  const direct = files.flatMap((f) => [...read(f).matchAll(/\bt\([^;\n]*?\)/g)].flatMap((m) => [...m[0].matchAll(/'([^'\n]+)'/g)].map((s) => s[1].replaceAll('\\u00a0', '\u00a0'))));
+  assert.deepEqual(missing([...keys, ...painted, ...direct]).filter((k) => !SAME.includes(k)), []);
 });
 
 test('placeholders survive translation', () => {

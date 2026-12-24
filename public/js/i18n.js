@@ -1,12 +1,13 @@
 // Portuguese source strings are the keys; a missing entry shows Portuguese
 export const EN = {
   // menu
-  'Oito caçadores fingem ser pombos nesta praça. Você é um deles.': 'Eight hunters are posing as pigeons in this plaza. You are one of them.',
+  'Você é um de oito caçadores disfarçados de pombo. Ache os outros sete, atire neles e não se entregue.': "You are one of eight hunters disguised as pigeons. Find the other seven, shoot them, and don't give yourself away.",
+  'pruuu': 'coo', 'ronc': 'growl',
   'Seu nome': 'Your name', 'Trocar': 'Shuffle', 'JOGAR': 'PLAY', 'ENTRAR': 'JOIN', 'Jogar com amigos': 'Play with friends',
   'anda,': 'walks,', 'corre,': 'runs,', 'bica,': 'pecks,', 'faz pruuu,': 'coos,', 'Espaço': 'Space', 'saca e guarda a arma,': 'draws and hides the gun,',
   'clique': 'click', 'atira': 'shoots',
   'Dedo esquerdo anda; arraste longe para correr. Direito olha. Segure Atirar para mirar, solte para atirar.': 'Left thumb walks; drag far to run. Right thumb looks. Hold Shoot to aim, release to fire.',
-  'Álbum e chapéus': 'Album and hats', 'Pombo': 'Pigeon', 'Idioma': 'Language',
+  'Álbum e chapéus': 'Album and hats', 'Pombo': 'Pigeon',
   'Praça com pombos': 'Plaza full of pigeons', 'Tempo restante': 'Time left',
   'Oito caçadores disfarçados numa praça cheia de pombos. Descubra quem é gente.': 'Eight hunters disguised in a plaza full of pigeons. Work out who is human.',
   'Volume': 'Volume', 'Som': 'Sound', 'Sem som': 'Muted', 'Silenciar': 'Mute', 'Pombo precisa de JavaScript para rodar.': 'Pombo needs JavaScript to run.',
@@ -42,9 +43,9 @@ export const EN = {
   'Mande este link para os amigos': 'Send this link to your friends', 'Copiar': 'Copy', 'Copiado': 'Copied', 'Começar agora': 'Start now', 'Sair': 'Leave',
   'Começa em {n}': 'Starts in {n}', 'Sala dos amigos': 'Friends room', 'Esperando a rodada acabar': 'Waiting for the round to end', '1 vaga': '1 free seat', '{n} vagas': '{n} free seats',
   // results
-  'Resultado': 'Results', 'Placar': 'Scoreboard', 'Caçador': 'Hunter', 'Título': 'Title', 'Gente': 'Humans', 'Pombos': 'Pigeons', 'Viveu': 'Lasted',
+  'Resultado': 'Results', 'Placar': 'Scoreboard', 'Caçador': 'Hunter', 'Título': 'Title', 'Gente morta': 'Humans killed', 'Pombos mortos': 'Pigeons killed', 'Viveu': 'Lasted',
   'Os pombos venceram': 'The pigeons won', 'Você venceu a praça': 'You own the plaza', '{name} venceu a praça': '{name} owns the plaza',
-  'Você foi {title}': 'You were {title}', '{n}º lugar': 'place #{n}', 'Quem te pegou foi {name}, a {d}.': '{name} got you from {d} away.', 'Você morreu de fome.': 'You starved.',
+  'Você foi {title}': 'You were {title}', '{n}º lugar': 'Place #{n}', 'Quem te pegou foi {name}, a {d}.': '{name} got you from {d} away.', 'Você morreu de fome.': 'You starved.',
   'Ninguém eliminou um caçador e ficou vivo.': 'Nobody killed a hunter and lived.', 'Você acertou a aposta.': 'You won your bet.', 'Sua aposta não venceu.': 'Your bet lost.',
   'Sua aposta chegou tarde e não valeu.': 'Your bet came in too late.', 'Você passou {n} s a {d} de {name}.': 'You spent {n} s within {d} of {name}.',
   '{name} (você)': '{name} (you)', 'até o fim': 'to the end', '{n} s, de fome': '{n} s, starved', 'Achar partida pública': 'Find a public match',

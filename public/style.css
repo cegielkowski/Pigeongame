@@ -47,6 +47,8 @@ kbd { font: inherit; font-weight: 800; }
 #error { background: var(--asphalt); color: var(--cream); padding: 8px 12px; }
 
 #sound { position: fixed; top: var(--t); right: var(--r); display: flex; align-items: center; gap: 8px; z-index: 5; }
+#quit { display: none; }
+:is(.playing, .watching) #quit { display: block; }
 #sound button { min-height: 40px; padding: 4px 12px; font-size: .85rem; }
 #volume { width: 90px; height: 40px; accent-color: var(--taxi); }
 .playing #volume, .watching #volume { display: none; }
@@ -145,6 +147,8 @@ kbd { font: inherit; font-weight: 800; }
 #buttons:has(#t-fire:not([hidden])) #t-peck { opacity: .4; }
 #t-fire { background: var(--taxi); color: var(--asphalt); border-color: var(--asphalt); }
 
+#t-fire.wait { opacity: .45; }
+
 #end, #lost { position: fixed; background: var(--cream); color: var(--asphalt); overflow: auto; }
 #end { inset: 0 auto 0 0; width: min(620px, 100%); padding: calc(var(--t) + 12px) 26px calc(var(--b) + 12px) calc(var(--l) + 12px); display: flex; flex-direction: column; gap: 10px; }
 #end h2, #lost h2, dialog h2 { font: 400 clamp(1.7rem, 5vw, 2.7rem)/1.02 var(--title); overflow-wrap: anywhere; text-wrap: balance; }
@@ -172,7 +176,11 @@ dialog li strong { display: block; font-weight: 800; }
 dialog li button { margin-top: 6px; min-height: 40px; }
 dialog form { margin-top: 12px; }
 
+#join, #lobby, #invite { grid-template-columns: minmax(0, 1fr); }
+
 @media (max-width: 640px) {
+  :is(.playing, .watching) #quit { display: none; }
+  .touch #feed { top: calc(var(--t) + 104px); }
   #menu { justify-content: flex-end; flex-direction: column; }
   #menu h1 { order: -1; margin: auto 0 0; }
   #join { width: auto; margin: 0; padding: 18px var(--r) calc(var(--b) + 26px) var(--l); }
@@ -209,4 +217,11 @@ dialog form { margin-top: 12px; }
   #feed li { animation: none; }
   #hunger.bad #cob, .feather { animation: none; }
   .feather { display: none; }
+}
+@media (max-height: 600px) and (orientation: portrait) {
+  .touch #hint { bottom: auto; top: calc(var(--t) + 150px); font-size: 1rem; }
+}
+@media (max-width: 340px) {
+  #kills, #scroll :is(td, th):nth-child(2) { display: none; }
+  #stick { width: 116px; height: 116px; }
 }

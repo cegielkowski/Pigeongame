@@ -1,7 +1,7 @@
 import {
   BET_CLOSE_SEC, DT, HALF, LOCKED_OUT_SEC, LOCK_SEC, OBSTACLES, PECK_SEC, RESULTS_SEC, WALK,
 } from '/shared/constants.js';
-import { F } from '/shared/protocol.js';
+import { F, PHASE } from '/shared/protocol.js';
 import { canSee, hitScan, newBody, quantDir, stepBody, wrap, yawTo } from '/shared/step.js';
 import * as THREE from 'three';
 import { createFlock } from './pigeons.js';
@@ -119,7 +119,7 @@ function stepExtras(t) {
   }
 }
 
-const betsOpen = () => state.timeLeft >= BET_CLOSE_SEC && state.hunters > 2;
+const betsOpen = () => state.phase === PHASE.PLAY && state.timeLeft >= BET_CLOSE_SEC && state.hunters > 2;
 
 function go(screen) {
   state.screen = screen;
@@ -132,6 +132,8 @@ function go(screen) {
 function enter(join) {
   hud.error('');
   leaveRoom();
+  // so the phone's back button returns to the menu, not to another site
+  if (!history.state) history.pushState({ room: true }, '');
   // mid-round joiners get no lobby message
   Object.assign(state, { room: join.room ?? null, priv: !!join.room });
   store.save({ name: $('name').value.trim() || randomName() });
@@ -156,15 +158,17 @@ function leaveRoom() {
   commit();
   net?.close();
   net = null;
+  stalled = false;
   clearTimeout(endTimer);
-  Object.assign(state, { me: null, end: null, lobby: null });
+  Object.assign(state, { me: null, end: null, lobby: null, at: null });
   own = null;
 }
 
 function toMenu(error) {
   leaveRoom();
   Object.assign(state, { room: null, priv: false });
-  history.replaceState(null, '', location.pathname);
+  if (history.state) history.back();
+  else history.replaceState(null, '', location.pathname);
   $('play').textContent = t('JOGAR');
   $('play').disabled = $('friends').disabled = false;
   hud.record();
@@ -184,8 +188,8 @@ function commit(result) {
 function nextRoom() {
   commit();
   clearTimeout(endTimer);
-  history.replaceState(null, '', location.pathname);
-  if (net) net.send({ t: 'next' });
+  history.replaceState(history.state, '', location.pathname);
+  if (net && !stalled) net.send({ t: 'next' });
   else enter({});
 }
 
@@ -194,18 +198,20 @@ const on = {
     clearTimeout(endTimer);
     commit();
     if (!extras.length) seedExtras();
-    Object.assign(state, { room: m.room, priv: m.priv, lobby: m, me: null, end: null });
+    Object.assign(state, { room: m.room, priv: m.priv, lobby: m, me: null, end: null, at: null });
     own = null;
     lobbyAt = clock();
     $('play').disabled = $('friends').disabled = false;
-    if (m.priv) history.replaceState(null, '', `?sala=${encodeURIComponent(m.room)}`);
-    if (state.screen !== 'lobby') go('lobby');
+    if (m.priv) history.replaceState(history.state, '', `?sala=${encodeURIComponent(m.room)}`);
+    const arrived = state.screen !== 'lobby';
+    if (arrived) go('lobby');
     drawLobby();
+    if (arrived && m.priv) $('start').focus();
   },
 
   round(m) {
     if (m.resume) {
-      if (state.me === null || state.me === m.you) {
+      if (m.at === state.at && (state.me === null || state.me === m.you)) {
         state.crumbs = new Map(m.crumbs.map(([id, x, z]) => [id, { x, z }]));
         flock.setCrumbs(state.crumbs);
         sent = '';
@@ -224,12 +230,12 @@ const on = {
     wantGun = false;
     peckSeen = -9;
     stuckTill = 0;
-    firstTick = null;
+    firstTick = m.at & 0xffff;
     sent = '';
     acc = 0;
     used = {};
     Object.assign(state, {
-      me: m.you, hunters: m.hunters, you: { ...FRESH }, watching: null, bet: null, names: new Map(), end: null, killer: null, elapsed: 0, diedAt: null,
+      at: m.at, me: m.you, hunters: m.hunters, you: { ...FRESH }, watching: null, bet: null, names: new Map(), end: null, killer: null, elapsed: 0, diedAt: null,
       crumbs: new Map(m.crumbs.map(([id, x, z]) => [id, { x, z }])), pigeons: [],
     });
     flock.setLooks(m.looks);
@@ -321,6 +327,7 @@ const on = {
   },
 
   end(m) {
+    if (state.end) return;
     clearTimeout(endTimer);
     const me = m.players[m.you];
     const won = !!me && m.you === m.winner;
@@ -350,6 +357,7 @@ function onFrame(f) {
   if (!state.end) {
     state.elapsed = ((lastTick - firstTick) & 0xffff) * DT;
     state.timeLeft = f.timeLeft;
+    state.phase = f.phase;
     state.hunters = f.alive;
   }
   if (state.screen === 'watch' && betsOpen() !== betsShown) drawBet();
@@ -370,6 +378,7 @@ function onFrame(f) {
 
 function watch(id) {
   go('watch');
+  $('w-new').textContent = t(state.priv ? 'Achar partida pública' : 'Nova partida');
   state.watching = id ?? null;
   if (id == null || gone.has(id)) cycle(1);
   drawBet();
@@ -540,6 +549,7 @@ function loop() {
     else if (own && state.me !== null) stepOwn();
   }
 
+  input.turn(dt);
   if (now >= freezeTill) {
     if (backdrop) {
       state.pigeons = extras.map(({ id, body: b }) => ({
@@ -667,6 +677,11 @@ document.addEventListener('visibilitychange', () => {
     net?.send({ ...JSON.parse(sent), d: -1, g: 0, peck: false });
     sent = '';
   }
+});
+addEventListener('popstate', () => {
+  if (history.state) return;
+  history.replaceState(null, '', location.pathname);
+  if (state.screen !== 'menu') toMenu();
 });
 addEventListener('resize', () => stage.resize());
 

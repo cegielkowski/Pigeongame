@@ -11,7 +11,9 @@ npm run sim 40             # balance numbers; modes: passive, active, full
 npm run build              # static files into dist/, as Vercel does
 ```
 
-There is no linter and no bundler; the build only copies files and minifies Three.js. Pushing to `main` deploys, and a deployment ends matches in progress. The browser loads `public/js` and `shared` as they are.
+There is no linter and no bundler; the build only copies files and minifies Three.js. The browser loads `public/js` and `shared` as they are.
+
+Pushing to `main` deploys, and a deployment ends matches in progress. Browsers cache `/vendor/` for a day, so change the path there when you upgrade Three.js or Rive.
 
 ## Layout
 

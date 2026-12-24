@@ -292,6 +292,9 @@ test('held seats count for their address; idle players are removed', async () =>
   await many[0].closed;
   await assert.rejects(client({}, own.port), /429/);
   many[1].say({ t: 'join', name: 'Bia', create: true });
+  await new Promise((ok) => { setTimeout(ok, 1000); });
+  assert.equal(many[1].ws.readyState, 1, 'waiting for friends is not idling');
+  many[1].say({ t: 'start' });
   assert.equal(await many[1].closed, 1000);
   assert.ok(many[1].seen.some((m) => m.t === 'err'));
   await own.close();
