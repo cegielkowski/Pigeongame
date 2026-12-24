@@ -21,10 +21,10 @@ Bots fill the empty seats, and you find out who they were at the end.
 | | Keyboard and mouse | Touch |
 |---|---|---|
 | Walk / run | `WASD` / hold `Shift` | left thumb / drag it far out |
-| Look | mouse | right thumb |
+| Look | mouse or `←` `→` | right thumb |
 | Peck, coo | `E`, `Q` | buttons |
 | Draw or hide the gun | `Space` | button |
-| Shoot | click | hold to aim, release to fire |
+| Shoot | click or `Enter` | hold to aim, release to fire |
 | Find yourself | `Tab` | |
 
 The game picks Portuguese or English from the browser. The menu has a switch.
@@ -54,7 +54,7 @@ The browser side is Three.js and plain ES modules, with no bundler. [docs/SPEC.m
 
 ## Deploy
 
-On your own machine, `npm start` serves everything on `PORT` (3333). Behind a reverse proxy, set `TRUST_PROXY=1` and have the proxy pass WebSocket upgrades, keep the original `Host` and set `X-Real-IP` itself. Don't expose the Node port in that setup, or clients can fake the header. `MAX_ROOMS` (100), `MAX_CONN_PER_IP` (20) and `MAX_ROOMS_PER_IP` (5) change the limits.
+On your own machine, `npm start` serves everything on `PORT` (3333). Behind a reverse proxy, set `TRUST_PROXY=1` and have the proxy pass WebSocket upgrades, keep the original `Host` and set `X-Real-IP` itself. Don't expose the Node port in that setup, or clients can fake the header. `MAX_ROOMS` (100), `MAX_CONN_PER_IP` (20) and `MAX_ROOMS_PER_IP` (5) change the limits. An address at its connection limit can't reconnect either, so raise it for a LAN party.
 
 On Vercel, run `vercel link` once, then `vercel deploy --prod`. `npm run build` writes the static files to `dist/`, and `api/ws.js` serves the WebSocket. `vercel.json` pins the server to São Paulo (`gru1`); change that if your players are elsewhere.
 

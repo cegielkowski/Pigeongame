@@ -57,6 +57,7 @@ Server -> client (JSON):
 - `{t:'you',hunger:0..1,gun:'hidden'|'drawing'|'ready'|'spent'|'holstering',reload:0..1,kills,innocents,bread:sec,starve:sec}` private, on change, at most 5/s
 - `{t:'whiz',yaw}` private, a shot passed within WHIZ_DIST
 - `{t:'dead',by:id,killer:name,x,z,left,names:[[id,name]]}` private; names of the living hunters, bots unmarked, so the dead can follow them.
+  Sent again on `resume`.
   Hunger: `starved:true` instead of `by,killer,x,z`.
   Someone who only joined to watch gets no names: it could be a player's second tab
 - `{t:'end',reason:'last'|'time'|'none',winner:index|-1,you:index|-1,betWon?:bool,players:[{id,name,bot,kills,innocents,shots,survived,place,alive,starved,title,crumbs}],near:{name,sec,dist}|null}`
@@ -70,7 +71,8 @@ Pombo Exemplar (survived, zero shots), Boca Nervosa (most coos), Barriga Cheia (
 ## Module interfaces
 ```
 server/room.js    createRoom({ rng, brains, priv, code, send(playerKey, objOrArrayBuffer) }) ->
-                  { join(key, name) , leave(key), handle(key, msg, rttSec), step(), phase, playerCount, joinable, empty, code }
+                  { join(key, name), leave(key), handle(key, msg, rttSec), step(), phase, playerCount, joinable, empty, expired, priv, code,
+                    away(key) a mob brain moves a lost player's body, back(key) undoes it, move(oldKey, newKey) same player on a new socket }
                   No timers, clocks or sockets inside. rng: () => [0,1).
 server/brains.js  createMobBrain(rng) / createBotBrain(rng) -> { think(self, world) -> action }
   self:   { id, x, z, yaw, hunger 0..1, gun state, reload, bread, kills }

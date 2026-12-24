@@ -31,6 +31,9 @@ export const DRAW_SEC = 0.6;
 export const LOCKED_OUT_SEC = 2.5;
 export const HOLSTER_SEC = 0.5;
 export const RELOAD_SEC = 4;
+// a shot waits for the body to face it, so nobody dies to a gun pointed elsewhere
+export const FACE_TICKS = 8;
+export const FACE_RAD = 0.5;
 // corner to corner: whatever you see, you can hit
 export const RANGE = Math.ceil(HALF * 2 * Math.SQRT2);
 export const BOT_RANGE = 11;

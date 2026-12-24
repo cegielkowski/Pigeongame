@@ -308,14 +308,16 @@ export function attach(server, { brains = realBrains, pingMs = PING_MS, holdMs =
     if (!ws.muted) return;
     ws.muted = false;
     // client sends only changes: give its held keys back
-    if (ws.room && ws.lastIn) guard(ws.room, () => ws.room.handle(ws, ws.lastIn));
+    if (!ws.room) return;
+    guard(ws.room, () => ws.room.back(ws));
+    if (ws.lastIn) guard(ws.room, () => ws.room.handle(ws, ws.lastIn));
   }
 
   function hushMute(now) {
     for (const ws of wss.clients) {
       if (ws.muted || !ws.missed || !ws.room || now - Math.max(ws.heardAt, ws.waitAt) < MUTE_MS) continue;
       ws.muted = true;
-      if (ws.lastIn) guard(ws.room, () => ws.room.handle(ws, { ...ws.lastIn, d: -1, g: 0, peck: false }));
+      guard(ws.room, () => ws.room.away(ws));
     }
   }
 

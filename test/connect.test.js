@@ -9,6 +9,7 @@ const src = readFileSync(new URL('../public/js/net.js', import.meta.url), 'utf8'
 const { connect } = await import(`data:text/javascript,${encodeURIComponent(src)}`);
 const Native = globalThis.WebSocket;
 const sockets = [];
+let onResume = () => {};
 let server;
 
 before(async () => {
@@ -16,6 +17,10 @@ before(async () => {
   globalThis.location = { protocol: 'http:', host: `localhost:${server.port}` };
   globalThis.WebSocket = class extends Native {
     constructor(url) { super(url); sockets.push(this); }
+    send(data) {
+      super.send(data);
+      if (data.includes('"resume"')) onResume();
+    }
   };
 });
 after(async () => {
@@ -32,10 +37,10 @@ async function until(check) {
   assert.fail(`timed out: ${check}`);
 }
 
-function play() {
+function play(join = { create: true }) {
   const seen = [];
   const net = connect({
-    onOpen: () => net.send({ t: 'join', name: 'Ana', create: true }), onFrame() {}, onMessage: (m) => seen.push(m), onStall: (yes) => seen.push({ t: 'stall', yes }), onClose: () => seen.push({ t: 'closed' }),
+    onOpen: () => net.send({ t: 'join', name: 'Ana', ...join }), onFrame() {}, onMessage: (m) => seen.push(m), onStall: (yes) => seen.push({ t: 'stall', yes }), onClose: () => seen.push({ t: 'closed' }),
   });
   return { net, seen };
 }
@@ -61,9 +66,28 @@ test('a cut socket is replaced and the round goes on', async () => {
 test('leaving while reconnecting leaves no player behind', async () => {
   const { net, seen } = play();
   await until(() => seen.some((m) => m.t === 'lobby'));
+  let asked = false;
+  onResume = () => { asked = true; net.close(); };
   cut();
-  await until(() => seen.some((m) => m.t === 'stall'));
-  net.close();
+  await until(() => asked);
+  onResume = () => {};
   await until(() => !server.rooms.size);
   await until(() => sockets.every((s) => s.readyState === 3));
+});
+
+test('a socket cut in the lobby joins the round a friend starts meanwhile', async () => {
+  const ana = play();
+  await until(() => ana.seen.some((m) => m.t === 'lobby'));
+  const { room } = ana.seen.find((m) => m.t === 'lobby');
+  const mine = sockets.at(-1);
+  const bia = play({ room });
+  await until(() => bia.seen.some((m) => m.t === 'lobby'));
+  mine.close(3001);
+  bia.net.send({ t: 'start' });
+  await until(() => ana.seen.some((m) => m.t === 'round') && bia.seen.some((m) => m.t === 'round'));
+  const [a, b] = [ana, bia].map(({ seen }) => seen.findLast((m) => m.t === 'round'));
+  assert.equal(typeof a.you, 'number');
+  assert.equal(a.at, b.at);
+  ana.net.close();
+  bia.net.close();
 });

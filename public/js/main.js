@@ -306,6 +306,7 @@ const on = {
   },
 
   dead(m) {
+    if (state.me === null) return;
     const rel = m.starved ? 0 : wrap(yawTo(pivot.x, pivot.z, m.x, m.z) - input.yaw);
     const where = Math.abs(rel) < Math.PI / 4 ? 'de frente' : Math.abs(rel) > Math.PI * 0.75 ? 'de trás' : rel > 0 ? 'da esquerda' : 'da direita';
     state.diedAt = state.elapsed;

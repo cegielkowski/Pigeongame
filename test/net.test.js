@@ -187,7 +187,7 @@ test('one IP holds at most five rooms', async () => {
   await Promise.all(all.map((c) => c.closed));
 });
 
-test('a mute client stops walking, resumes on a pong, then is dropped', { timeout: 10_000 }, async () => {
+test('a mob brain walks for a mute client, who resumes on a pong, then is dropped', { timeout: 10_000 }, async () => {
   const own = await start(0, { brains: { createMobBrain: still, createBotBrain: still }, pingMs: 1200 });
   const c = await client({ autoPong: false }, own.port);
   c.say({ t: 'join', name: 'Ana', create: true });

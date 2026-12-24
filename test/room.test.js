@@ -600,3 +600,44 @@ test('results are sent again to a socket swapped after the round', () => {
   g.room.move('Ana', 'Ana2');
   assert.deepEqual(g.json('Ana2', 'end'), [end]);
 });
+
+test('a player lost in the lobby starts the round moved by a mob brain', () => {
+  const g = setup({ names: ['Ana', 'Bia'] });
+  g.room.away('Bia');
+  g.room.handle('Ana', { t: 'start' });
+  const [ana, bia] = g.bodies;
+  assert.deepEqual([ana.brain, !!bia.brain], [null, true]);
+  g.room.back('Bia');
+  assert.equal(bia.brain, null);
+});
+
+test('a shot delayed by turning still hits what the shooter saw', () => {
+  for (const [yaw, speed] of [[0, 4], [1.2, 4]]) {
+    const g = arena();
+    const target = g.mobs[0];
+    put(g.me, 0, 0);
+    put(target, 0, 8);
+    g.arm();
+    g.run(3);
+    put(target, 0, 8);
+    g.me.body.yaw = yaw;
+    g.do({ t: 'fire', aim: 0 });
+    for (let i = 0; i < 6 && !g.json('Ana', 'shot').length; i++) {
+      g.run(1);
+      target.body.x += speed / 20;
+    }
+    assert.equal(g.json('Ana', 'shot')[0].hit, target.id, `yaw ${yaw}`);
+  }
+});
+
+test('a death missed while offline is told on return', () => {
+  const g = arena({ names: ['Ana', 'Bia'] });
+  put(g.bodies[1], 0, 9);
+  g.arm();
+  g.room.away('Bia');
+  put(g.bodies[1], 0, 9);
+  g.fire();
+  g.log.set('Bia2', []);
+  g.room.move('Bia', 'Bia2');
+  assert.equal(g.json('Bia2', 'dead')[0].killer, 'Ana');
+});
