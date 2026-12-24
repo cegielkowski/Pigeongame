@@ -111,6 +111,7 @@ kbd { font: inherit; font-weight: 800; }
 #stamp span { display: inline-block; margin-top: 10px; padding: 3px 12px; background: var(--asphalt); font-size: 1.05rem; }
 #stamp.mob strong { background: var(--concrete); font-size: clamp(1.5rem, 4.4vw, 3rem); }
 @keyframes stamp { from { scale: 2.3; opacity: 0; rotate: 2deg; } to { rotate: -4deg; } }
+#card strong { overflow-wrap: anywhere; text-wrap: balance; padding: 0 16px; }
 #card { position: fixed; inset: 0; display: grid; place-content: center; gap: 8px; text-align: center; background: rgb(43 47 51 / .82); }
 #card strong { font: 400 clamp(2rem, 8vw, 5rem)/1.05 var(--title); }
 #card span { font-size: 1.15rem; }

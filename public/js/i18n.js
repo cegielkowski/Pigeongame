@@ -33,7 +33,7 @@ export const EN = {
   'Pão francês no pescoço: discreto como uma sirene.': 'Bread around your neck: subtle as a siren.', 'O colar de pão é cortesia da casa.': 'The bread collar is on the house.',
   // death and watching
   'de frente': 'from the front', 'de trás': 'from behind', 'da esquerda': 'from the left', 'da direita': 'from the right',
-  'Morreu de fome': 'Starved', 'Foi {where}…': 'Shot {where}…', 'Resta 1 caçador.': '1 hunter left.', 'Restam {n} caçadores.': '{n} hunters left.',
+  'Morreu de fome': 'Starved', '{name} te matou': '{name} killed you', 'O tiro veio {where}.': 'Shot {where}.', 'Resta 1 caçador.': '1 hunter left.', 'Restam {n} caçadores.': '{n} hunters left.',
   'Assistindo à rodada': 'Watching the round', 'Pombo anterior': 'Previous pigeon', 'Próximo pombo': 'Next pigeon', 'Quem vence?': 'Who wins?',
   'Escolha um pombo e aposte.': 'Pick a pigeon and bet.', 'Apostar neste': 'Bet on this one', 'Nova partida': 'New match', 'Aposta feita': 'Bet placed',
   'Apostas encerradas.': 'Bets are closed.', 'Você apostou neste.': 'You bet on this one.', 'Sua aposta está em outro pombo.': 'Your bet is on another pigeon.',

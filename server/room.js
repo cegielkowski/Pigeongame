@@ -20,17 +20,10 @@ const PECK_GAP = [0.05, 0.4];
 const PECK_REST = [0.5, 1.5];
 const SPAWN_GAP = 0.7;
 
-// bots and mobs draw from one list: a name must not tell a spectator which is which
-const PIGEON_NAMES = [
+const BOT_NAMES = [
   'Pombo Correio', 'Asa Delta', 'Zé Arrulho', 'Dona Pomba', 'Milho Verde', 'Bico Doce', 'Farofa', 'Pena Dura',
   'Pirão', 'Cagão da Praça', 'Tia Rola', 'Pastel de Feira', 'Seu Migalha', 'Coxinha', 'Pão Dormido', 'Juca Asinha',
   'Rolinha Brava', 'Capitão Bico', 'Quirera', 'Beto Voador', 'Pipoca', 'Vovô Grasnado', 'Pombo Sem Dono', 'Paçoca',
-  'Tapioca', 'Cuscuz', 'Dona Asa', 'Seu Poleiro', 'Bico Fino', 'Pé de Chinelo', 'Rasante', 'Torresmo',
-  'Broa de Milho', 'Migalhinha', 'Tio Beiral', 'Pena Leve', 'Zé do Fio', 'Arrulhinho', 'Canjica', 'Pombo Velho',
-  'Dona Cisca', 'Biscoito', 'Asa Torta', 'Rei do Telhado', 'Bico Calado', 'Pão na Chapa', 'Mandioca', 'Seu Pruuu',
-  'Pena Solta', 'Chico Voo', 'Amendoim', 'Tia Marquise', 'Pombinha', 'Farelo', 'Dona Praça', 'Papo Cheio',
-  'Voa Baixo', 'Curau', 'Bicudinho', 'Seu Chafariz', 'Pamonha', 'Voo Curto', 'Beiju', 'Pombo de Gravata',
-  'Dona Estátua', 'Pé Rapado', 'Rapadura', 'Asa Quebrada', 'Milho Torrado', 'Seu Semáforo', 'Pururuca', 'Bem-te-vi Não',
 ];
 
 const ticks = (sec) => Math.round(sec * TICK_HZ);
@@ -241,18 +234,17 @@ export function createRoom({ rng, priv = false, code, send, brains, assign = shu
 
     const hosts = assign([...pigeons], rng).slice(0, MAX_PLAYERS);
     const humans = [...players.values()];
-    const names = shuffle([...PIGEON_NAMES], rng);
+    const botNames = shuffle([...BOT_NAMES], rng);
     seats = hosts.map((p, i) => {
       const player = humans[i] ?? null;
       const seat = {
-        id: p.id, p, player, name: player?.name ?? names.pop(), bot: !player, alive: true, diedAt: 0, starved: false,
+        id: p.id, p, player, name: player?.name ?? botNames.pop(), bot: !player, alive: true, diedAt: 0, starved: false,
         kills: 0, innocents: 0, shots: 0, coos: 0, crumbs: 0, lastKill: 0, near: new Map(), foes: new Set(),
       };
       if (player) Object.assign(player, { seat, youAt: -YOU_TICKS, youLast: '' });
       p.seat = seat;
       return seat;
     });
-    for (const p of pigeons) p.name = p.seat?.name ?? names.pop();
     for (const p of pigeons) {
       if (!p.seat) p.brain = brains.createMobBrain(p.rng);
       else if (p.seat.bot) p.brain = brains.createBotBrain(p.rng);
@@ -447,7 +439,7 @@ export function createRoom({ rng, priv = false, code, send, brains, assign = shu
     const die = { t: 'die', id: q.id, real: !!seat, ...(seat && { name: seat.name }), ...(!by && { starved: true }), left };
     deaths.push(die);
     broadcast(die);
-    if (seat?.player) send(seat.player.key, { t: 'dead', ...(by ? { by: by.id, x: by.body.x, z: by.body.z } : { starved: true }), left, names: pigeons.map((o) => [o.id, o.name]) });
+    if (seat?.player) send(seat.player.key, { t: 'dead', ...(by ? { by: by.id, killer: by.seat.name, x: by.body.x, z: by.body.z } : { starved: true }), left, names: seats.filter((o) => o.alive).map((o) => [o.id, o.name]) });
   }
 
   function dropSeat(seat) {

@@ -311,8 +311,13 @@ const on = {
     input.setMode('off');
     audio.lose();
     buzz(280);
-    hud.card(m.starved ? t('Morreu de fome') : t('Foi {where}…', { where: t(where) }), t(m.left === 1 ? 'Resta 1 caçador.' : 'Restam {n} caçadores.', { n: m.left }), 2000);
-    endTimer = setTimeout(() => watch(m.by), 2000);
+    const left = t(m.left === 1 ? 'Resta 1 caçador.' : 'Restam {n} caçadores.', { n: m.left });
+    hud.card(
+      m.starved ? t('Morreu de fome') : t('{name} te matou', { name: m.killer }),
+      m.starved ? left : `${t('O tiro veio {where}.', { where: t(where) })} ${left}`,
+      2800,
+    );
+    endTimer = setTimeout(() => watch(m.by), 2800);
   },
 
   end(m) {
@@ -370,7 +375,9 @@ function watch(id) {
   drawBet();
 }
 function cycle(dir) {
-  const ids = state.pigeons.map((p) => p.id).filter((id) => !gone.has(id));
+  let ids = state.pigeons.map((p) => p.id).filter((id) => !gone.has(id));
+  const players = ids.filter((id) => state.names?.has(id));
+  if (players.length) ids = players;
   if (!ids.length) { state.watching = null; return; }
   const i = ids.indexOf(state.watching);
   state.watching = ids[i < 0 ? Math.floor(Math.random() * ids.length) : (i + dir + ids.length) % ids.length];

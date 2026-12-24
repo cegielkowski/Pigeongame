@@ -16,7 +16,7 @@ test('every text in index.html has an English version', () => {
 
 test('every accented string and billboard line has an English version', () => {
   const files = [...readdirSync(new URL('../public/js', import.meta.url)).filter((f) => f !== 'i18n.js').map((f) => `public/js/${f}`), 'server/index.js'];
-  const names = /const (?:NAMES|PIGEON_NAMES) = \[[^\]]*\]/g;
+  const names = /const (?:NAMES|BOT_NAMES) = \[[^\]]*\]/g;
   const keys = files.flatMap((f) => [...read(f).replace(names, '').matchAll(/(?<=[(,?:\[] ?|^\s*)'((?:[^'\\\n]|\\.)*[À-ú](?:[^'\\\n]|\\.)*)'/gm)].map((m) => m[1].replaceAll('\\u00a0', '\u00a0')));
   const painted = [...read('public/js/scene.js').matchAll(/(?:text|small)\(g, '([^']+)'/g)].map((m) => m[1]);
   assert.deepEqual(missing([...keys, ...painted]).filter((k) => !SAME.includes(k)), []);

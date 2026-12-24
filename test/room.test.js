@@ -282,7 +282,7 @@ test('victim gets a private death notice, near miss a whiz', () => {
   g.arm();
   g.fire();
   const [{ names: _, ...dead }, ...more] = g.json('Bia', 'dead');
-  assert.deepEqual([dead, more], [{ t: 'dead', by: g.me.id, x: 0, z: 4, left: 7 }, []]);
+  assert.deepEqual([dead, more], [{ t: 'dead', by: g.me.id, killer: 'Ana', x: 0, z: 4, left: 7 }, []]);
   assert.deepEqual(g.json('Caio', 'whiz'), [{ t: 'whiz', yaw: 0 }]);
   assert.equal(g.json('Ana', 'dead').length + g.json('Ana', 'whiz').length + g.json('Bia', 'whiz').length, 0);
 });
@@ -543,7 +543,7 @@ test('a pigeon grazed on the way does not steal a shot aimed further', () => {
   assert.equal(g.fire().hit, g.mobs[1].id, 'near miss still forgiven when nothing is dead on');
 });
 
-test('the dead learn a name for every living pigeon; a mid-round watcher learns none', () => {
+test('the dead learn who the living hunters are; a mid-round watcher learns none', () => {
   const g = setup({ names: ['Ana', 'Bia', 'Eva'] });
   g.room.handle('Ana', { t: 'start' });
   const [ana, bia] = g.bodies;
@@ -558,10 +558,9 @@ test('the dead learn a name for every living pigeon; a mid-round watcher learns 
   g.room.handle('Ana', { t: 'fire', aim: 0 });
   g.run(1);
   const { names } = g.json('Bia', 'dead')[0];
-  const alive = g.last().pigeons.map((p) => p.id);
+  const alive = g.bodies.slice(0, MAX_PLAYERS).filter((p) => p !== bia).map((p) => p.id);
   assert.deepEqual(names.map(([id]) => id).sort(), alive.sort());
   assert.equal(new Map(names).get(ana.id), 'Ana');
-  assert.equal(new Set(names.map(([, n]) => n)).size, names.length);
   assert.ok(g.log.get('Leo').every((m) => !m.names || m.t === 'lobby'));
   assert.deepEqual(g.json('Ana', 'dead'), []);
 });
