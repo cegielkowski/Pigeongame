@@ -229,7 +229,7 @@ const on = {
     acc = 0;
     used = {};
     Object.assign(state, {
-      me: m.you, hunters: m.hunters, you: { ...FRESH }, watching: null, bet: null, end: null, killer: null, elapsed: 0, diedAt: null,
+      me: m.you, hunters: m.hunters, you: { ...FRESH }, watching: null, bet: null, names: new Map(), end: null, killer: null, elapsed: 0, diedAt: null,
       crumbs: new Map(m.crumbs.map(([id, x, z]) => [id, { x, z }])), pigeons: [],
     });
     flock.setLooks(m.looks);
@@ -303,6 +303,7 @@ const on = {
     const rel = m.starved ? 0 : wrap(yawTo(pivot.x, pivot.z, m.x, m.z) - input.yaw);
     const where = Math.abs(rel) < Math.PI / 4 ? 'de frente' : Math.abs(rel) > Math.PI * 0.75 ? 'de trás' : rel > 0 ? 'da esquerda' : 'da direita';
     state.diedAt = state.elapsed;
+    state.names = new Map(m.names);
     state.killer = m.starved ? null : { id: m.by, dist: Math.hypot(m.x - pivot.x, m.z - pivot.z) };
     state.me = null;
     own = null;
@@ -378,7 +379,7 @@ function cycle(dir) {
 const drawBet = () => {
   betsShown = betsOpen();
   flock.setSelf(state.watching);
-  hud.bet({ placed: state.bet !== null, mine: state.bet === state.watching, canBet: state.watching !== null, open: betsShown });
+  hud.bet({ name: state.names?.get(state.watching), placed: state.bet !== null, mine: state.bet === state.watching, canBet: state.watching !== null, open: betsShown });
 };
 
 function project(x, y, z) {

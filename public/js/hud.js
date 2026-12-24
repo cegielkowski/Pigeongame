@@ -167,7 +167,8 @@ export const hud = {
     setTimeout(() => f.remove(), 2500);
   },
 
-  bet({ placed, mine, canBet, open }) {
+  bet({ name, placed, mine, canBet, open }) {
+    text($('#w-name'), name ?? t('Quem vence?'));
     $('#bet').disabled = placed || !canBet || !open;
     text($('#bet'), t(placed ? 'Aposta feita' : 'Apostar neste'));
     text($('#bet-text'), t(!placed ? (open ? 'Escolha um pombo e aposte.' : 'Apostas encerradas.') : mine ? 'Você apostou neste.' : 'Sua aposta está em outro pombo.'));

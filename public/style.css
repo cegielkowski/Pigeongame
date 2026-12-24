@@ -49,7 +49,7 @@ kbd { font: inherit; font-weight: 800; }
 #sound { position: fixed; top: var(--t); right: var(--r); display: flex; align-items: center; gap: 8px; z-index: 5; }
 #sound button { min-height: 40px; padding: 4px 12px; font-size: .85rem; }
 #volume { width: 90px; height: 40px; accent-color: var(--taxi); }
-.playing #volume { display: none; }
+.playing #volume, .watching #volume { display: none; }
 
 #lobby { position: fixed; left: max(var(--l), 4vw); bottom: calc(var(--b) + 16px); width: min(430px, calc(100% - 32px)); max-height: calc(100% - 90px); overflow: auto; padding: 22px; display: grid; gap: 14px; justify-items: start; background: var(--asphalt); }
 #count { font: 400 2rem/1.05 var(--title); color: var(--taxi); }
@@ -118,7 +118,7 @@ kbd { font: inherit; font-weight: 800; }
 #watch { position: fixed; left: 50%; bottom: var(--b); translate: -50%; width: max-content; max-width: calc(100vw - 24px); padding: 12px; display: grid; gap: 10px; background: var(--asphalt); }
 #watch > div { display: flex; gap: 10px; align-items: center; justify-content: center; }
 #watch p { flex: 1; text-align: center; line-height: 1.25; }
-#watch strong { display: block; }
+#watch strong { display: block; font-size: 1.15rem; overflow-wrap: anywhere; }
 #w-prev, #w-next { width: 48px; font-size: 1.5rem; line-height: 1; padding: 0; }
 .watching #cross, .watching #mark, .watching #hint, .watching #look, .watching #bread, .watching #hunger, .watching #gun, .watching #pad, .watching #kills, .watching #help, .watching #help-tip, .touch #help, .touch #help-tip { display: none !important; }
 

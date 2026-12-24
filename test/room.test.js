@@ -143,7 +143,7 @@ test('full match with real brains: no leak, valid winner, consistent kills', (t)
     const end = g.json('Ana', 'end')[0];
     const all = g.json('Ana');
     const hunters = new Map(end.players.map((p) => [p.id, p.name]));
-    for (const m of all.slice(0, all.indexOf(end))) {
+    for (const { names: labels, ...m } of all.slice(0, all.indexOf(end))) {
       const text = JSON.stringify(m);
       assert.doesNotMatch(text, /"(bot|human|hunter|mob|seat|brain)"/i);
       if (m.t === 'lobby') continue;
@@ -281,7 +281,8 @@ test('victim gets a private death notice, near miss a whiz', () => {
   put(g.bodies[2], 0.8, 7);
   g.arm();
   g.fire();
-  assert.deepEqual(g.json('Bia', 'dead'), [{ t: 'dead', by: g.me.id, x: 0, z: 4, left: 7 }]);
+  const [{ names: _, ...dead }, ...more] = g.json('Bia', 'dead');
+  assert.deepEqual([dead, more], [{ t: 'dead', by: g.me.id, x: 0, z: 4, left: 7 }, []]);
   assert.deepEqual(g.json('Caio', 'whiz'), [{ t: 'whiz', yaw: 0 }]);
   assert.equal(g.json('Ana', 'dead').length + g.json('Ana', 'whiz').length + g.json('Bia', 'whiz').length, 0);
 });
@@ -507,7 +508,8 @@ test('a starving pigeon thins for STARVE_SEC, then dies; a meal resets it; nobod
     { t: 'die', id: mob.id, real: false, starved: true, left: dies[0].left },
     { t: 'die', id: ana.id, real: true, name: 'Ana', starved: true, left: 7 },
   ]);
-  assert.deepEqual(g.json('Ana', 'dead'), [{ t: 'dead', starved: true, left: 7 }]);
+  const [{ names: _, ...dead }, ...more] = g.json('Ana', 'dead');
+  assert.deepEqual([dead, more], [{ t: 'dead', starved: true, left: 7 }, []]);
   assert.ok(ana.seat.starved && !ana.seat.alive && bia.seat.alive);
   assert.equal(g.bodies.reduce((n, p) => n + (p.seat?.kills ?? 0) + (p.seat?.innocents ?? 0), 0), 0);
 });
@@ -539,4 +541,27 @@ test('a pigeon grazed on the way does not steal a shot aimed further', () => {
   assert.equal(g.fire().hit, g.mobs[0].id);
   g.run(ticks(RELOAD_SEC));
   assert.equal(g.fire().hit, g.mobs[1].id, 'near miss still forgiven when nothing is dead on');
+});
+
+test('the dead learn a name for every living pigeon; a mid-round watcher learns none', () => {
+  const g = setup({ names: ['Ana', 'Bia', 'Eva'] });
+  g.room.handle('Ana', { t: 'start' });
+  const [ana, bia] = g.bodies;
+  g.bodies.forEach((p, i) => put(p, -18 + (i % 10) * 0.6, 17 + Math.floor(i / 10) * 0.35));
+  put(ana, 0, 4);
+  put(bia, 0, 8);
+  g.log.set('Leo', []);
+  g.room.join('Leo', 'Leo');
+  g.run(ticks(LOCK_SEC));
+  g.room.handle('Ana', { t: 'gun', on: true });
+  g.run(ticks(DRAW_SEC) + 1);
+  g.room.handle('Ana', { t: 'fire', aim: 0 });
+  g.run(1);
+  const { names } = g.json('Bia', 'dead')[0];
+  const alive = g.last().pigeons.map((p) => p.id);
+  assert.deepEqual(names.map(([id]) => id).sort(), alive.sort());
+  assert.equal(new Map(names).get(ana.id), 'Ana');
+  assert.equal(new Set(names.map(([, n]) => n)).size, names.length);
+  assert.ok(g.log.get('Leo').every((m) => !m.names || m.t === 'lobby'));
+  assert.deepEqual(g.json('Ana', 'dead'), []);
 });

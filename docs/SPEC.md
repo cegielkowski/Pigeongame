@@ -55,7 +55,8 @@ Server -> client (JSON):
 - `{t:'die',id,real,name?,starved?,left}` public
 - `{t:'you',hunger:0..1,gun:'hidden'|'drawing'|'ready'|'spent'|'holstering',reload:0..1,kills,innocents,bread:sec}` private, on change, at most 5/s
 - `{t:'whiz',yaw}` private, a shot passed within WHIZ_DIST
-- `{t:'dead',by:id,x,z,left}` private
+- `{t:'dead',by:id,x,z,left,names:[[id,name]]}` private; every living pigeon has a name there, mobs too, so names alone don't give hunters away.
+  Someone who only joined to watch gets no names: it could be a player's second tab
 - `{t:'end',reason:'last'|'time'|'none',winner:index|-1,you:index|-1,betWon?:bool,players:[{id,name,bot,kills,innocents,shots,survived,place,alive,title,crumbs}],near:{name,sec,dist}|null}`
   near: the hunter who stayed closest to you longest without either shooting the other
 - `{t:'err',msg,retry?}` `retry`: another instance may hold the room, ask again; else the client returns to the menu; late bets are dropped silently
