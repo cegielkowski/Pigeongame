@@ -42,29 +42,51 @@ npm run sim 40   # 40 bot matches without a browser, prints balance numbers
 
 Phones on the same network can join at `http://<your-ip>:3333`. The screen stays awake only over HTTPS, because browsers require it.
 
-## How it works
+## Architecture
 
-`server/room.js` runs a whole match at 20 ticks per second and has no clock, socket or timer of its own, so tests and the simulator can step it by hand. Clients send intentions and never positions. Movement lives in `shared/step.js`; the server, the bots and the browser's prediction all call the same function.
+One Node process runs every match and serves the page. The browser draws the plaza and sends what the player wants to do. The server decides what happens.
 
-Every tick, every player gets the same bytes: position, heading, thinness and a few flags for each pigeon. Nothing in them tells a hidden hunter from an ordinary pigeon, so reading the traffic doesn't help. Bots get that same public view.
+```mermaid
+flowchart LR
+  subgraph Browser
+    input[input.js] --> main[main.js]
+    main --> net["net.js<br>prediction, reconnect"]
+    main --> view[scene, pigeons, fx, hud, audio]
+  end
+  subgraph Server
+    index[index.js<br>sockets, rooms, limits] --> room["room.js<br>match rules"]
+    room <--> brains["brains.js<br>mobs and bots"]
+  end
+  net -- "intentions (JSON)" --> index
+  index -- "20 frames/s (binary) + events (JSON)" --> net
+  shared["shared/<br>movement, hit test, wire format, constants"]
+  net -.-> shared
+  room -.-> shared
+```
 
-Shots are judged against what the shooter saw, up to 250 ms back.
+**The match.** `server/room.js` holds all the rules and steps 20 times per second. It has no clock, socket or timer of its own, so the tests and the simulator can step whole matches by hand.
 
-The browser side is Three.js and plain ES modules, with no bundler. [docs/SPEC.md](docs/SPEC.md) has the full rules and the wire protocol, and [AGENTS.md](AGENTS.md) the conventions for changing the code.
+**Movement.** Clients send a direction and a gait, never a position. The server and the browser call the same `stepBody` in `shared/step.js`. Your own pigeon is predicted locally, so it reacts at once and is nudged toward the server's answer. The others are drawn 100 ms in the past, between two known frames.
 
-## Deploy
+**Hiding in the data.** Every tick, every player gets the same bytes: position, heading, thinness and a few flags for each pigeon. Nothing in them tells a hidden hunter from an ordinary pigeon, so reading the traffic doesn't help the living. A test swaps the labels and compares the bytes. The dead are told who the remaining hunters are, so they can follow their friends.
 
-On your own machine, `npm start` serves everything on `PORT` (3333). Behind a reverse proxy, set `TRUST_PROXY=1` and have the proxy pass WebSocket upgrades, keep the original `Host` and set `X-Real-IP` itself. Don't expose the Node port in that setup, or clients can fake the header. `MAX_ROOMS` (100), `MAX_CONN_PER_IP` (20) and `MAX_ROOMS_PER_IP` (5) change the limits. On an Apple M3 Max, one process ran 100 full rooms (800 players) on about a third of a core, with 300 MB of memory and 75 Mbit/s going out.
+**Mobs and bots.** Both are small decision makers in `server/brains.js`. They see only that public view and never learn who is human.
 
-On Vercel, run `vercel link` once, then `vercel deploy --prod`. `npm run build` writes the static files to `dist/`, and `api/ws.js` serves the WebSocket. `vercel.json` pins the server to São Paulo (`gru1`); change that if your players are elsewhere.
+**Shooting.** The server rewinds the other pigeons to where the shooter saw them, up to 250 ms of delay, and tests the shot there.
 
-What to know about running it there:
+**Dropped connections.** A player belongs to the room, not to a socket. If the connection drops, a mob brain walks the pigeon for up to 8 seconds, so standing still doesn't give the player away. A new socket can take the seat back in that time. After that, a bot plays on.
 
-- Vercel closes a socket after 300 seconds. The client opens a new one at 240 and takes its seat over without leaving the match.
-- Rooms live in the memory of one function instance, and Vercel often runs several, even with a few players. Room links retry up to 16 times to reach the right one. Two strangers who press Play at the same moment can land in different rooms.
-- A new deployment ends the matches being played, because the new instance doesn't know them. Deploy when nobody is playing.
-- The Hobby plan's 10 GB of monthly origin transfer covers roughly 280 player-hours.
+**The browser side** is Three.js and plain ES modules, with no bundler or framework.
 
-## Assets
+| Path | What |
+|---|---|
+| `shared/` | constants, wire format, movement and hit test, used on both sides |
+| `server/` | match rules, brains, sockets |
+| `public/` | the page and the client modules |
+| `test/` | tests and the match simulator |
 
-The plaza billboards are jokes, except one. Memoot is a real study app, and its name, logo and mascot (`public/img/memoot/`) belong to it.
+[docs/SPEC.md](docs/SPEC.md) has the full rules and the wire protocol. [AGENTS.md](AGENTS.md) has the conventions for changing the code.
+
+## License
+
+The code is under the [MIT license](LICENSE). The plaza billboards are jokes, except one: Memoot is a real study app. Its name, logo and mascot (`public/img/memoot/`) belong to it and are not covered by the license.
